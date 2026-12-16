@@ -4,7 +4,7 @@
 
 A minimal x86_64 UEFI live bootstrap environment for launching terminal-based tools such as OpenCode, Claude Code and Codex, or building an independent Linux system using the bundled [Linux From AI](https://github.com/deactivated0/linux-from-ai) skill.
 
-[Releases](https://github.com/deactivated0/linux-core-zero/releases) · [Build](#build-from-source) · [Runtime](#what-is-in-the-image) · [Source provenance](SOURCES.md)
+[Releases](https://github.com/deactivated0/linux-core-zero/releases) · [Build](#build-from-source) · [Runtime](#what-is-in-the-image) · [Linux From AI](https://github.com/deactivated0/linux-from-ai) · [Source provenance](SOURCES.md)
 
 ## Current release
 
@@ -99,6 +99,10 @@ codex
 The agent may require a separate browser or API key. LCZ does not include a browser, and not every vendor supports phone-based sign-in. See [CLI agents](docs/CLI-AGENTS.md) for sources and compatibility limits.
 
 ### Linux From AI included
+
+[**Linux From AI (LFA)**](https://github.com/deactivated0/linux-from-ai) is the companion project. LCZ supplies the minimal boot environment and AI terminal; LFA guides the agent through hardware-specific kernel and driver selection, optional performance tuning, userspace and init choices, reproducible builds and explicitly approved installation. The skill can also be used without LCZ.
+
+[Explore the LFA project](https://github.com/deactivated0/linux-from-ai) · [Read the latest skill](https://github.com/deactivated0/linux-from-ai/blob/main/SKILL.md)
 
 The entire text skill is available at `/linux-from-ai/SKILL.md` (also `/lfa/SKILL.md`), with all thirteen modules, schemas, profiles and supporting documents. No cloning is required. It is also linked into the seed user's Codex, Claude Code and OpenCode skill directories; agents that do not discover it can read the absolute path explicitly.
 
