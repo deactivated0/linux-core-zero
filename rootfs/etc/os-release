@@ -1,0 +1,5 @@
+NAME="Linux Core Zero"
+ID=linux-core-zero
+PRETTY_NAME="Linux Core Zero (Bootstrap)"
+VERSION_ID=0.1.0
+HOME_URL="https://github.com/deactivated0/linux-core-zero"

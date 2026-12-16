@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+import sys,pathlib
+text=pathlib.Path(sys.argv[1]).read_text().splitlines()
+required='X86_64 EFI_STUB BLK_DEV_INITRD INITRAMFS_COMPRESSION_XZ TTY VT VT_CONSOLE FB_EFI FRAMEBUFFER_CONSOLE UNIX98_PTYS DEVTMPFS TMPFS PROC_FS SYSFS BINFMT_ELF BINFMT_SCRIPT NET INET UNIX PACKET USB USB_HID R8169 E1000E SCSI BLK_DEV_SD SATA_AHCI BLK_DEV_NVME EXT4_FS VFAT_FS BTRFS_FS FUTEX EPOLL INOTIFY_USER USER_NS PID_NS NET_NS SECCOMP_FILTER SECURITY_LANDLOCK'.split()
+missing=[s for s in required if f'CONFIG_{s}=y' not in text]
+if missing:raise SystemExit('Missing mandatory kernel features: '+', '.join(missing))
+print('Required kernel configuration symbols:',len(required))

@@ -1,0 +1,23 @@
+#!/bin/sh
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /dev/shm /run /tmp
+mount -t devpts -o mode=0620,gid=5 devpts /dev/pts
+mount -t tmpfs -o mode=1777 tmpfs /dev/shm
+mount -t tmpfs -o mode=0755 tmpfs /run
+mount -t tmpfs -o mode=1777 tmpfs /tmp
+hostname linux-core-zero
+ip link set lo up
+# Do not block the shell waiting for a network cable or DHCP reply.
+for p in /sys/class/net/*; do
+    [ -e "$p" ] || continue
+    iface=${p##*/}
+    [ "$iface" != lo ] || continue
+    ip link set "$iface" up 2>/dev/null || continue
+    udhcpc -i "$iface" -s /usr/sbin/lcz-dhcp -p "/run/udhcpc-$iface.pid" -b -t 3 -T 2 >/run/udhcpc-"$iface".log 2>&1 &
+done
+printf '\nLinux Core Zero | RAM-only bootstrap\n'
+printf 'TTY1: root recovery shell; TTY2: unprivileged seed shell (Ctrl+Alt+F2).\n'
+printf 'Use ip addr and ip route to inspect connectivity. No disk is mounted automatically.\n\n'
