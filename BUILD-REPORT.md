@@ -1,12 +1,14 @@
-# v0.1.0 build report
+# v0.2.0 build report
 
 | Property | Observed result |
 | :--- | :--- |
 | ISO size | 20,334,592 bytes (19.39 MiB) |
 | Architecture/boot | x86_64 UEFI, direct Linux EFI stub; hybrid ISO9660/GPT/El Torito |
 | Kernel | 7.3.9-lcz, compiled from verified upstream source |
-| Initramfs | 43,200,412 uncompressed bytes, 625 entries |
-| SHA-256 | ca333ffd5277dd34be5fbcc05c61aa64728d7bfb036ab8954ea5245ad0545793 |
+| Initramfs | 43,298,828 uncompressed bytes, 693 entries |
+| SHA-256 | fe189d6ec70d4ed5147a806bd9b6364cfbaa50968333ff7561618e0267b1601a |
+
+The updated ISO is byte-for-byte the same length as v0.1.0, because the embedded skill and installer menu fit within the existing FAT image size. Its contents and SHA-256 have changed.
 
 ## Completed checks
 
@@ -14,6 +16,8 @@
 - Kernel detached source signature verified with Greg Kroah-Hartman's published stable release fingerprint.
 - Locked .deb payload hashes and recursive ELF DT_NEEDED dependency copying completed without missing shared libraries.
 - Final kernel build completed successfully; 39 required kernel features passed config inspection.
+- All eleven installer command selections and aliases passed host-side dry-run checks, without downloading or executing any remote installer.
+- Bundled Linux From AI text snapshot, 13 modules, root path and user-skill links verified in the final initramfs.
 - Static initramfs archive integrity, mandatory executables, account ownership, CA bundle, UTF-8 locale and Realtek Ethernet firmware verified.
 - ISO9660 and GPT EFI System Partition verified. UEFI El Torito boot record present.
 - Exact x86-64 PE kernel recovered from the appended FAT EFI partition and matched to the compiled kernel.

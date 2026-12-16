@@ -1,0 +1,112 @@
+#!/bin/bash
+# Install an explicitly selected agent from its documented vendor entry point.
+set -euo pipefail
+umask 077
+export PATH="$HOME/.local/bin:$HOME/.local/share/lcz/node/bin:$HOME/.opencode/bin:$HOME/.bun/bin:$PATH"
+names=(antigravity opencode kiro copilot freebuff cline kilo codex claude-code qoder letta)
+labels=('Antigravity' 'OpenCode' 'Kiro' 'Copilot' 'Freebuff' 'Cline' 'Kilo' 'Codex' 'Claude Code' 'Qoder' 'Letta')
+list() {
+    printf 'Linux Core Zero | Choose your AI terminal\n\n'
+    for i in "${!names[@]}"; do printf '%2d) %s\n' "$((i+1))" "${labels[i]}"; done
+}
+choose() {
+    case "${1,,}" in
+        1|antigravity) agent=antigravity; cmd=agy; url=https://antigravity.google/cli/install.sh;;
+        2|opencode) agent=opencode; cmd=opencode; url=https://opencode.ai/v2/install;;
+        3|kiro) agent=kiro; cmd=kiro-cli; url=https://cli.kiro.dev/install;;
+        4|copilot) agent=copilot; cmd=copilot; url=https://gh.io/copilot-install;;
+        5|freebuff) agent=freebuff; cmd=freebuff; pkg=freebuff;;
+        6|cline) agent=cline; cmd=cline; pkg=cline;;
+        7|kilo) agent=kilo; cmd=kilo; url=https://kilo.ai/cli/install;;
+        8|codex) agent=codex; cmd=codex; url=https://chatgpt.com/codex/install.sh; shell=sh;;
+        9|claude-code|claude) agent=claude-code; cmd=claude; url=https://claude.ai/install.sh;;
+        10|qoder) agent=qoder; cmd=qoder; url=https://qoder.com/install;;
+        11|letta) agent=letta; cmd=letta; pkg=@letta-ai/letta-code;;
+        *) printf 'Unknown agent: %s\nRun agents to select one.\n' "$1" >&2; exit 2;;
+    esac
+}
+url= pkg= shell=bash
+dry=0
+case "${1:-}" in
+    --list) list; exit;;
+    --help|-h) list; printf '\nUsage: agents | lcz-install NUMBER_OR_NAME | lcz-install --dry-run NAME\nAliases: install-NAME\n'; exit;;
+    --dry-run) dry=1; shift;;
+esac
+if [[ ${0##*/} == install-* ]]; then
+    selection=${0##*/install-}
+    [[ $# == 0 ]] || { echo 'This alias takes no arguments.' >&2; exit 2; }
+elif [[ $# == 0 && $dry == 0 ]]; then
+    list; printf '\n 0) Exit\n'
+    read -r -p 'Select: ' selection || exit 0
+    [[ "$selection" != 0 ]] || exit 0
+elif [[ $# == 1 ]]; then
+    selection=$1
+else
+    echo 'Usage: lcz-install [--dry-run] NAME' >&2; exit 2
+fi
+choose "$selection"
+printf 'Agent: %s\nLaunch: %s\n' "$agent" "$cmd"
+if [[ -n "$pkg" ]]; then
+    printf 'Source: https://registry.npmjs.org (%s)\nRuntime: Node.js v24.24.0 (on demand)\n' "$pkg"
+else
+    printf 'Installer: %s\n' "$url"
+fi
+(( dry == 0 )) || exit 0
+if [[ $(id -u) == 0 ]]; then
+    printf 'Switching to unprivileged seed user. No remote installer runs as root.\n'
+    exec su - seed -c "lcz-install $agent"
+fi
+if command -v "$cmd" >/dev/null 2>&1; then
+    printf 'Already available: %s\n' "$(command -v "$cmd")"
+else
+    printf '\nAgent binaries are downloaded to this RAM-only session. Vendor login may be required.\n'
+    read -r -p 'Download from the source shown? [y/N] ' answer || exit 0
+    [[ "${answer,,}" == y || "${answer,,}" == yes ]] || exit 0
+    work=$(mktemp -d)
+    trap 'rm -rf -- "$work"' EXIT
+    fetch() {
+        curl -fLsS --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 600 -o "$2" "$1"
+    }
+    if [[ -n "$pkg" ]]; then
+        node_dir="$HOME/.local/share/lcz/node"
+        if [[ ! -x "$node_dir/bin/node" || ! -x "$node_dir/bin/npm" ]]; then
+            [[ ! -e "$node_dir" ]] || { echo "Incomplete runtime: $node_dir. Inspect before removing." >&2; exit 1; }
+            printf 'Downloading shared Node.js runtime...\n'
+            fetch https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz "$work/node.tar.xz"
+            printf 'e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17  %s\n' "$work/node.tar.xz" | sha256sum -c -
+            mkdir "$work/node"
+            tar -xJf "$work/node.tar.xz" --strip-components 1 -C "$work/node"
+            mkdir -p "$HOME/.local/share/lcz"
+            mv "$work/node" "$node_dir"
+        fi
+        [[ $("$node_dir/bin/node" --version) == v24.24.0 ]] || { echo 'Unexpected runtime version.' >&2; exit 1; }
+        export PATH="$node_dir/bin:$PATH"
+        mkdir -p "$HOME/.local"
+        npm install --registry https://registry.npmjs.org --global --prefix "$HOME/.local" "$pkg"
+    else
+        fetch "$url" "$work/install.sh"
+        printf '\nDownloaded script SHA-256 (local fingerprint, not vendor authentication):\n'
+        sha256sum "$work/install.sh"
+        while true; do
+            read -r -p 'Review, execute, or quit? [r/e/q] ' action || exit 0
+            case "${action,,}" in
+                r) less "$work/install.sh";;
+                e) if [[ "$agent" == copilot ]]; then PREFIX="$HOME/.local" "$shell" "$work/install.sh"; else "$shell" "$work/install.sh"; fi; break;;
+                q|'') exit 0;;
+                *) printf 'Enter r, e or q.\n';;
+            esac
+        done
+    fi
+fi
+hash -r
+if ! command -v "$cmd" >/dev/null 2>&1; then
+    printf 'Installer finished, but %s is not on PATH. Review its output and vendor docs.\n' "$cmd" >&2
+    exit 1
+fi
+printf 'Launch command: %s\nLFA skill: /linux-from-ai/SKILL.md\n' "$cmd"
+[[ "$agent" != codex ]] || printf 'Headless sign-in: codex login --device-auth\n'
+read -r -p 'Launch now? [y/N] ' answer || exit 0
+if [[ "${answer,,}" == y || "${answer,,}" == yes ]]; then
+    if [[ -n ${work:-} ]]; then rm -rf -- "$work"; trap - EXIT; fi
+    exec "$cmd"
+fi

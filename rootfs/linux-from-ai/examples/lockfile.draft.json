@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "profile_id": "minimal",
+  "profile_sha256": null,
+  "state": "draft",
+  "artifacts": [],
+  "outputs": [],
+  "build_environment": [],
+  "pending": [
+    "Resolve target, exact releases, trusted hashes and dependency closure."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "profile_id": "minimal",
+  "profile_sha256": null,
+  "lock_sha256": null,
+  "stage": "discover",
+  "status": "pending",
+  "updated_at": "2026-12-16T00:00:00Z",
+  "completed_steps": [],
+  "outputs": [],
+  "blockers": [],
+  "next_action": "Identify the actual target and collect hardware evidence.",
+  "resume_checks": [
+    "Verify target scope and profile decisions; no authorization is recorded here."
+  ]
+}

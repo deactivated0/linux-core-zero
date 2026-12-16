@@ -1,0 +1,7 @@
+# Recovery and rollback
+
+Before deployment or major updates, record the approved backup location, restore procedure, known-good kernel/initramfs/bootloader and lockfile, root layout and relevant security/key recovery approach. Never put credentials or private keys in logs or the repository. A filesystem snapshot is not an independent backup.
+
+If the installed system does not boot, ask what was observed after installation (firmware/bootloader message, kernel logs, init error, storage/unlock status). Identify which stage failed without inventing success. When appropriate, guide use of the user's existing rescue environment to inspect the installed target read-only. This is post-install recovery, not pre-install testing. Confirm physical target and mount layout, verify backups and distinguish bootloader, kernel, initramfs, filesystem, firmware and userspace issues.
+
+Prefer reversible fixes or the known-good boot entry/artifact; restore exact compatible versions and file ownership rather than mixing arbitrary libraries. For snapshots, verify subvolume layout, boot artifact consistency and external backup coverage. For Secure Boot preserve trust chain and signed artifacts. Do not blindly run filesystem repair, overwrite partition tables or reset security settings. Present exact consequences and obtain fresh authorization before any write, restore, reformat or boot change. Never auto-reboot. Record recovery outcome and remaining unknowns.

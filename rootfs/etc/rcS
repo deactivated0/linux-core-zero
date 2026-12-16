@@ -21,3 +21,4 @@ done
 printf '\nLinux Core Zero | RAM-only bootstrap\n'
 printf 'TTY1: root recovery shell; TTY2: unprivileged seed shell (Ctrl+Alt+F2).\n'
 printf 'Use ip addr and ip route to inspect connectivity. No disk is mounted automatically.\n\n'
+printf 'Run agents to choose an AI terminal; lfa shows the bundled Linux From AI skill prompt.\n\n'

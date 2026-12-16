@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "profile_id": "server",
+  "status": "draft",
+  "mode": "plan",
+  "identity": {
+    "name": null,
+    "version": null
+  },
+  "target": {
+    "architecture": null,
+    "scope": "unspecified",
+    "hardware_report": null,
+    "compatibility": "undecided"
+  },
+  "goals": {
+    "workloads": [
+      "headless server"
+    ],
+    "priorities": [
+      "security",
+      "stability",
+      "maintainability"
+    ]
+  },
+  "kernel": {
+    "strategy": "source",
+    "project": "Linux upstream",
+    "release_channel": "longterm",
+    "version_request": null,
+    "config_strategy": "defconfig plus workload-specific requirements",
+    "module_policy": "hardware-specific with recovery",
+    "tuning": [],
+    "patches": [],
+    "compiler": null
+  },
+  "init": "s6",
+  "userspace": {
+    "libc": "glibc",
+    "utilities": "GNU",
+    "shell": "bash",
+    "multilib": "not-requested"
+  },
+  "software": {
+    "method": "source",
+    "package_manager": null,
+    "applications": [
+      "SSH server if required"
+    ],
+    "sources": [
+      "verified upstream source releases"
+    ]
+  },
+  "interface": {
+    "mode": "headless",
+    "display_protocol": null,
+    "environment": null,
+    "toolkit": null,
+    "audio": null,
+    "login": "console and approved remote access"
+  },
+  "storage": {
+    "deployment": "persistent",
+    "filesystem": "ext4",
+    "compression": null,
+    "encryption": null,
+    "bootloader": null,
+    "firmware_mode": "undecided",
+    "swap": null
+  },
+  "security": {
+    "secure_boot": "preserve",
+    "tpm": "preserve",
+    "authentication": null
+  },
+  "maintenance": {
+    "update_policy": "reviewed pinned updates with installed file ownership",
+    "backup": null,
+    "rollback": null
+  },
+  "pending_decisions": [
+    "Target hardware and architecture",
+    "Kernel release and final driver configuration",
+    "Bootloader, storage layout and security requirements",
+    "Runtime dependency and binary compatibility",
+    "Backup, recovery and exact target approval"
+  ],
+  "notes": [
+    "Illustrative starter only; no detected hardware, resolved versions or installation authorization."
+  ]
+}

@@ -18,8 +18,8 @@ mformat -i "$work/efi.img" -v LCZEFI ::
 mmd -i "$work/efi.img" ::/EFI ::/EFI/BOOT
 mcopy -i "$work/efi.img" "$kernel" ::/EFI/BOOT/BOOTX64.EFI
 mkdir "$work/iso"
-printf '%s\n' 'Linux Core Zero 0.1.0 | UEFI x86_64' 'Source and build recipe: https://github.com/deactivated0/linux-core-zero' 'Unsigned kernel: a trusted signature is required with Secure Boot enabled.' 'RAM-only live environment. No disk is mounted or modified automatically.' > "$work/iso/README.txt"
-xorriso -as mkisofs -V LCZ_0_1_0 -R \
+printf '%s\n' 'Linux Core Zero 0.2.0 | UEFI x86_64' 'Source and build recipe: https://github.com/deactivated0/linux-core-zero' 'Unsigned kernel: a trusted signature is required with Secure Boot enabled.' 'RAM-only live environment. No disk is mounted or modified automatically.' > "$work/iso/README.txt"
+xorriso -as mkisofs -V LCZ_0_2_0 -R \
   -append_partition 2 0xef "$work/efi.img" -appended_part_as_gpt \
   -e --interval:appended_partition_2:all:: -no-emul-boot \
   -o "$out" "$work/iso"

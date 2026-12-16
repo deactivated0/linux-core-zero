@@ -1,0 +1,9 @@
+# Reproducible inputs and artifact records
+
+Follow [lockfile schema](../schemas/lockfile.schema.json). A profile expresses preferences; a resolved lockfile identifies actual inputs. Pin exact release/tag and immutable commit where applicable, artifact URI, architecture/ABI, source digest, provenance/trust evidence, license, dependencies, compiler/toolchain versions, normalized config, patch order, flags and relevant build environment. Pin container/toolchain digests if used for building only, not for boot testing.
+
+Verify upstream signatures with independently established trusted keys or compare against an independently trusted digest. A locally calculated SHA-256 alone proves only what was downloaded, not authenticity. Record verification method/evidence; if upstream provides neither, describe risk and obtain a specific trust exception instead of inventing verification. Do not run an unpinned development head or fetch/extract unverified privileged scripts. Check archive path traversal, symlinks and file ownership.
+
+Record profile and lock hashes as SHA-256 of the exact saved UTF-8 bytes; preserve the bytes or update dependent hashes after changes. Use SHA-256 for downloaded inputs and staged artifacts, including .config, patches, kernels, initramfs, bootloaders and runtime file manifests. Dependency IDs must resolve to locked entries and be unique. The agent must check semantic consistency, dependency closure and compatibility beyond schema validation. Keep provenance and license records for firmware and third-party software.
+
+Draft locks may contain unresolved inputs; never claim they are resolved. Only mark resolved after all pins and trust decisions are recorded. Rebuild uses the same lock and compares artifact hashes where available; distinguish reproducible inputs from demonstrated bit-identical output. Never fabricate a lock or a benchmark.

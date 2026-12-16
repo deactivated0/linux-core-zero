@@ -13,3 +13,7 @@ python3 scripts/download-lock.py sources.lock.json corresponding-source --source
 This is a source retrieval helper, not a request to install a package manager. It checks each downloaded archive against the signed-index-derived lock and fails on missing or changed content. Preserve the downloaded source files alongside the ISO when redistributing. If live Debian package URLs no longer carry a pinned file, use [snapshot.debian.org](https://snapshot.debian.org/) to retrieve the exact matching path and checksum. Do not replace an unavailable version with a different one.
 
 The project's build configuration, overlay and scripts are in this repository. No Debian package-manager database or host certificates are included. Package copyright notices are carried in the root filesystem under /usr/share/doc. All bundled components keep their original licenses; the MIT license applies only to project-authored material.
+
+## Linux From AI and optional agents
+
+The included text skill is pinned to upstream commit 9336a2793d670afa1bb6137f2e989cf3d03b2edb. See [snapshot provenance](rootfs/linux-from-ai/UPSTREAM.md). The agents themselves are not distributed in the ISO; their vendor installer endpoints and the optional, hash-pinned Node.js runtime are described in [CLI agents](docs/CLI-AGENTS.md).

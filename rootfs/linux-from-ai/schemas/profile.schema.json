@@ -1,0 +1,671 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LFA build profile",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "reviewed"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "plan",
+        "build",
+        "install",
+        "kernel-only",
+        "maintain"
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "architecture": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "scope": {
+          "enum": [
+            "exact",
+            "hardware-class",
+            "portable",
+            "unspecified"
+          ]
+        },
+        "hardware_report": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "compatibility": {
+          "enum": [
+            "exact-with-recovery",
+            "wider",
+            "portable",
+            "undecided"
+          ]
+        }
+      },
+      "required": [
+        "architecture",
+        "scope",
+        "hardware_report",
+        "compatibility"
+      ]
+    },
+    "goals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workloads": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "priorities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "workloads",
+        "priorities"
+      ]
+    },
+    "kernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "enum": [
+            "source",
+            "prebuilt",
+            "undecided"
+          ]
+        },
+        "project": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "release_channel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "version_request": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "config_strategy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "module_policy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "tuning": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "patches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "compiler": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "strategy",
+        "project",
+        "release_channel",
+        "version_request",
+        "config_strategy",
+        "module_policy",
+        "tuning",
+        "patches",
+        "compiler"
+      ]
+    },
+    "init": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "userspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "libc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "utilities": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "shell": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "multilib": {
+          "enum": [
+            "required",
+            "not-requested",
+            "undecided"
+          ]
+        }
+      },
+      "required": [
+        "libc",
+        "utilities",
+        "shell",
+        "multilib"
+      ]
+    },
+    "software": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "native",
+            "source",
+            "package-manager",
+            "hybrid",
+            "undecided"
+          ]
+        },
+        "package_manager": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "method",
+        "package_manager",
+        "applications",
+        "sources"
+      ]
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "headless",
+            "cli",
+            "desktop",
+            "compositor",
+            "kiosk",
+            "custom",
+            "undecided"
+          ]
+        },
+        "display_protocol": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "environment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "toolkit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "audio": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "login": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "mode",
+        "display_protocol",
+        "environment",
+        "toolkit",
+        "audio",
+        "login"
+      ]
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deployment": {
+          "enum": [
+            "persistent",
+            "live",
+            "removable",
+            "undecided"
+          ]
+        },
+        "filesystem": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "compression": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "encryption": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "bootloader": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "firmware_mode": {
+          "enum": [
+            "UEFI",
+            "BIOS",
+            "other",
+            "undecided"
+          ]
+        },
+        "swap": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "deployment",
+        "filesystem",
+        "compression",
+        "encryption",
+        "bootloader",
+        "firmware_mode",
+        "swap"
+      ]
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "secure_boot": {
+          "enum": [
+            "preserve",
+            "enable",
+            "not-applicable",
+            "undecided"
+          ]
+        },
+        "tpm": {
+          "enum": [
+            "preserve",
+            "required",
+            "not-applicable",
+            "undecided"
+          ]
+        },
+        "authentication": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "secure_boot",
+        "tpm",
+        "authentication"
+      ]
+    },
+    "maintenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "update_policy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "backup": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "rollback": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "update_policy",
+        "backup",
+        "rollback"
+      ]
+    },
+    "pending_decisions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "profile_id",
+    "status",
+    "mode",
+    "identity",
+    "target",
+    "goals",
+    "kernel",
+    "init",
+    "userspace",
+    "software",
+    "interface",
+    "storage",
+    "security",
+    "maintenance",
+    "pending_decisions",
+    "notes"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kernel": {
+            "properties": {
+              "strategy": {
+                "const": "prebuilt"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "kernel": {
+            "properties": {
+              "config_strategy": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kernel": {
+            "properties": {
+              "strategy": {
+                "const": "source"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "kernel": {
+            "properties": {
+              "config_strategy": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "software": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "native",
+                  "source"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "software": {
+            "properties": {
+              "package_manager": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "software": {
+            "properties": {
+              "method": {
+                "const": "package-manager"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "software": {
+            "properties": {
+              "package_manager": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "interface": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "headless",
+                  "cli"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "interface": {
+            "properties": {
+              "display_protocol": {
+                "type": "null"
+              },
+              "environment": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "reviewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "pending_decisions": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

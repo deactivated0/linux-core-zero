@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LFA hardware report",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "scope": {
+      "enum": [
+        "physical-target",
+        "user-supplied",
+        "hardware-class",
+        "portable",
+        "unknown"
+      ]
+    },
+    "architecture": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "cpu": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "boot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "firmware_mode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "secure_boot": {
+          "enum": [
+            "enabled",
+            "disabled",
+            "unknown",
+            "not-applicable"
+          ]
+        },
+        "tpm": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "firmware_mode",
+        "secure_boot",
+        "tpm"
+      ]
+    },
+    "storage": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$"
+          },
+          "bus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "device_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "bindings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "observed",
+                    "user-supplied",
+                    "upstream",
+                    "inferred",
+                    "unknown"
+                  ]
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind",
+                "detail"
+              ]
+            }
+          },
+          "priority": {
+            "enum": [
+              "required",
+              "optional",
+              "excluded",
+              "unresolved"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "bus",
+          "device_ids",
+          "bindings",
+          "description",
+          "evidence",
+          "priority"
+        ]
+      }
+    },
+    "kernel_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "driver_decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$"
+          },
+          "drivers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "kconfig": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "firmware": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "priority": {
+            "enum": [
+              "required",
+              "optional",
+              "excluded",
+              "unresolved"
+            ]
+          },
+          "status": {
+            "enum": [
+              "observed",
+              "inferred",
+              "unresolved"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "observed",
+                    "user-supplied",
+                    "upstream",
+                    "inferred",
+                    "unknown"
+                  ]
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind",
+                "detail"
+              ]
+            }
+          }
+        },
+        "required": [
+          "device_id",
+          "drivers",
+          "kconfig",
+          "dependencies",
+          "firmware",
+          "priority",
+          "status",
+          "rationale",
+          "evidence"
+        ]
+      }
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "profile_id",
+    "scope",
+    "architecture",
+    "cpu",
+    "boot",
+    "storage",
+    "devices",
+    "kernel_revision",
+    "driver_decisions",
+    "pending"
+  ]
+}

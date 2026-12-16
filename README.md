@@ -2,13 +2,13 @@
 
 **Boot straight into Linux. Download only what you need.**
 
-A minimal x86_64 UEFI live bootstrap environment for launching terminal-based tools such as OpenCode, Claude Code and Codex, or building an independent Linux system using [Linux From AI](https://github.com/deactivated0/linux-from-ai).
+A minimal x86_64 UEFI live bootstrap environment for launching terminal-based tools such as OpenCode, Claude Code and Codex, or building an independent Linux system using the bundled [Linux From AI](https://github.com/deactivated0/linux-from-ai) skill.
 
 [Releases](https://github.com/deactivated0/linux-core-zero/releases) · [Build](#build-from-source) · [Runtime](#what-is-in-the-image) · [Source provenance](SOURCES.md)
 
-## First build
+## Current release
 
-**19.39 MiB** (20,334,592 bytes) for the initial x86_64 ISO. See the [v0.1.0 build report](BUILD-REPORT.md) for the observed artifact size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
+**Experimental v0.2.0: 19.39 MiB (20,334,592 bytes), unchanged in size from v0.1.0.** See the [build report](BUILD-REPORT.md) for the measured ISO size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
 
 ## Design
 
@@ -32,6 +32,8 @@ No GRUB, Limine, systemd, desktop, standalone package manager or package databas
 | Bash, glibc, GCC runtime, ncurses | Shell and broad native executable/terminal compatibility |
 | curl, OpenSSL, CA roots | Secure downloads, certificate validation |
 | Git and HTTPS transport | Clone repositories and AI skills |
+| Linux From AI | Complete text skill, modules, profiles and schemas at /linux-from-ai |
+| Agent launcher | Eleven on-demand installer choices, with no bundled AI agent |
 | Selected kernel drivers | EFI framebuffer, keyboard/USB, common wired Intel/Realtek NICs, NVMe/AHCI, USB storage, ext4/Btrfs/VFAT |
 | Realtek rtl_nic firmware | Selected wired Ethernet firmware, excluding Wi-Fi blobs |
 | User namespaces, seccomp, Landlock, PTYs, inotify | Native CLI and sandbox-related prerequisites |
@@ -56,29 +58,50 @@ curl -I https://github.com
 
 DHCP works on supported wired interfaces if the driver initializes successfully and a DHCP server is available. No Wi-Fi supplicant is bundled. If TLS fails, check the clock and CA certificates rather than disabling verification; consult your network settings.
 
-### Bring your own AI terminal
+### Choose your AI terminal
 
-Download only your preferred agent in the unprivileged shell. Verify official sources and release signatures or published digests where provided before running any software. Do not execute a downloaded script as root.
+Run `agents` in either TTY to open the numbered menu:
 
-| Agent | Start here |
-| :--- | :--- |
-| OpenCode | [Official installation guide](https://opencode.ai/docs/) |
-| Claude Code | [Official setup guide](https://code.claude.com/docs/en/setup) |
-| Codex | [Official prebuilt Linux releases](https://github.com/openai/codex/releases) |
-| Freebuff | [Official installation guide](https://docs.freebuff.page/install/) |
+| # | Agent | Install command | Launch |
+| :--- | :--- | :--- | :--- |
+| 1 | Antigravity | `install-antigravity` | `agy` |
+| 2 | OpenCode | `install-opencode` | `opencode` |
+| 3 | Kiro | `install-kiro` | `kiro-cli` |
+| 4 | Copilot | `install-copilot` | `copilot` |
+| 5 | Freebuff | `install-freebuff` | `freebuff` |
+| 6 | Cline | `install-cline` | `cline` |
+| 7 | Kilo | `install-kilo` | `kilo` |
+| 8 | Codex | `install-codex` | `codex` |
+| 9 | Claude Code | `install-claude-code` | `claude` |
+| 10 | Qoder | `install-qoder` | `qoder` |
+| 11 | Letta | `install-letta` | `letta` |
 
-Use native Linux x86_64 release archives when available. For software that needs Node.js or an additional library, download a compatible verified runtime on demand. Review scripts before executing, and follow the agent's headless login instructions; no browser is included. Leave sufficient physical RAM for the unpacked root, agent binaries and build workspace. Large Linux builds require separate approved storage.
+The menu and aliases automatically switch to the unprivileged seed account when invoked from root. They download only the selected tool. Freebuff, Cline and Letta share a pinned Node.js runtime downloaded on first use. Native installers are downloaded over HTTPS and can be reviewed before execution. Agent dependencies and official install scripts may change, and successful execution on LCZ has not yet been verified.
 
-To use Linux From AI with OpenCode:
+For example:
 
 ~~~sh
-mkdir -p ~/lfa/.opencode/skills
-cd ~/lfa
-git clone https://github.com/deactivated0/linux-from-ai.git .opencode/skills/linux-from-ai
-opencode
+lcz-install --dry-run codex
+install-codex
+codex login --device-auth
+codex
 ~~~
 
-Ask the agent to load @linux-from-ai. The skill is not included in the ISO, so the environment stays provider-neutral.
+The agent may require a separate browser or API key. LCZ does not include a browser, and not every vendor supports phone-based sign-in. See [CLI agents](docs/CLI-AGENTS.md) for sources and compatibility limits.
+
+### Linux From AI included
+
+The entire text skill is available at `/linux-from-ai/SKILL.md` (also `/lfa/SKILL.md`), with all thirteen modules, schemas, profiles and supporting documents. No cloning is required. It is also linked into the seed user's Codex, Claude Code and OpenCode skill directories; agents that do not discover it can read the absolute path explicitly.
+
+~~~sh
+lfa
+lfa --path
+lfa --show
+~~~
+
+Paste the starter prompt from `lfa` into your agent to begin the hardware and preference interview. LFA is guidance, not an automatic root installer.
+
+Leave RAM for unpacked agents and toolchains. System builds require an appropriate, explicitly approved build workspace and storage. All changes inside LCZ disappear when it powers off.
 
 ## Build from source
 

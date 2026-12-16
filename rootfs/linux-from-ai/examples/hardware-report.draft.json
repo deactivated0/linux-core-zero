@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "profile_id": "minimal",
+  "scope": "unknown",
+  "architecture": null,
+  "cpu": null,
+  "boot": {
+    "firmware_mode": null,
+    "secure_boot": "unknown",
+    "tpm": null
+  },
+  "storage": [],
+  "devices": [],
+  "kernel_revision": null,
+  "driver_decisions": [],
+  "pending": [
+    "Collect sanitized target inventory."
+  ]
+}

@@ -38,5 +38,5 @@ make -C "$S" O="$B" ARCH=x86_64 olddefconfig
 make -C "$S" O="$B" ARCH=x86_64 olddefconfig
 python3 "$project/scripts/check-config.py" "$B/.config"
 make -C "$S" O="$B" ARCH=x86_64 -j"${JOBS:-$(nproc)}" bzImage
-"$project/scripts/package-iso.sh" "$B/arch/x86/boot/bzImage" "$work/dist/linux-core-zero-0.1.0-x86_64.iso"
+"$project/scripts/package-iso.sh" "$B/arch/x86/boot/bzImage" "$work/dist/linux-core-zero-0.2.0-x86_64.iso"
 echo "Done: $work/dist/"

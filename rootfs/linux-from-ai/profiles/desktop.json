@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "profile_id": "desktop",
+  "status": "draft",
+  "mode": "plan",
+  "identity": {
+    "name": null,
+    "version": null
+  },
+  "target": {
+    "architecture": null,
+    "scope": "unspecified",
+    "hardware_report": null,
+    "compatibility": "undecided"
+  },
+  "goals": {
+    "workloads": [
+      "personal desktop",
+      "development"
+    ],
+    "priorities": [
+      "usability",
+      "responsiveness"
+    ]
+  },
+  "kernel": {
+    "strategy": "source",
+    "project": "Linux upstream",
+    "release_channel": "longterm",
+    "version_request": null,
+    "config_strategy": "defconfig plus resolved desktop and device requirements",
+    "module_policy": "hardware-specific with recovery",
+    "tuning": [],
+    "patches": [],
+    "compiler": null
+  },
+  "init": "OpenRC",
+  "userspace": {
+    "libc": "glibc",
+    "utilities": "GNU",
+    "shell": "bash",
+    "multilib": "undecided"
+  },
+  "software": {
+    "method": "hybrid",
+    "package_manager": null,
+    "applications": [
+      "terminal",
+      "browser",
+      "file manager"
+    ],
+    "sources": [
+      "trusted compatible repositories",
+      "verified releases"
+    ]
+  },
+  "interface": {
+    "mode": "desktop",
+    "display_protocol": "Wayland",
+    "environment": null,
+    "toolkit": null,
+    "audio": "PipeWire",
+    "login": null
+  },
+  "storage": {
+    "deployment": "persistent",
+    "filesystem": "Btrfs",
+    "compression": null,
+    "encryption": null,
+    "bootloader": null,
+    "firmware_mode": "undecided",
+    "swap": null
+  },
+  "security": {
+    "secure_boot": "preserve",
+    "tpm": "preserve",
+    "authentication": null
+  },
+  "maintenance": {
+    "update_policy": "reviewed pinned updates with installed file ownership",
+    "backup": null,
+    "rollback": null
+  },
+  "pending_decisions": [
+    "Target hardware and architecture",
+    "Kernel release and final driver configuration",
+    "Bootloader, storage layout and security requirements",
+    "Runtime dependency and binary compatibility",
+    "Backup, recovery and exact target approval"
+  ],
+  "notes": [
+    "Illustrative starter only; no detected hardware, resolved versions or installation authorization."
+  ]
+}

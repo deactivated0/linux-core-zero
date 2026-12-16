@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "profile_id": "embedded",
+  "status": "draft",
+  "mode": "plan",
+  "identity": {
+    "name": null,
+    "version": null
+  },
+  "target": {
+    "architecture": "aarch64",
+    "scope": "hardware-class",
+    "hardware_report": null,
+    "compatibility": "undecided"
+  },
+  "goals": {
+    "workloads": [
+      "embedded appliance"
+    ],
+    "priorities": [
+      "installed size",
+      "low memory",
+      "recoverability"
+    ]
+  },
+  "kernel": {
+    "strategy": "source",
+    "project": "Linux upstream",
+    "release_channel": "longterm",
+    "version_request": null,
+    "config_strategy": "board-supported baseline then evidence-based pruning",
+    "module_policy": "hardware-specific with recovery",
+    "tuning": [],
+    "patches": [],
+    "compiler": null
+  },
+  "init": "BusyBox init",
+  "userspace": {
+    "libc": "musl",
+    "utilities": "BusyBox",
+    "shell": "ash",
+    "multilib": "not-requested"
+  },
+  "software": {
+    "method": "source",
+    "package_manager": null,
+    "applications": [],
+    "sources": [
+      "verified upstream and board-specific sources"
+    ]
+  },
+  "interface": {
+    "mode": "headless",
+    "display_protocol": null,
+    "environment": null,
+    "toolkit": null,
+    "audio": null,
+    "login": "serial console if supported"
+  },
+  "storage": {
+    "deployment": "persistent",
+    "filesystem": null,
+    "compression": null,
+    "encryption": null,
+    "bootloader": null,
+    "firmware_mode": "undecided",
+    "swap": null
+  },
+  "security": {
+    "secure_boot": "preserve",
+    "tpm": "preserve",
+    "authentication": null
+  },
+  "maintenance": {
+    "update_policy": "reviewed pinned updates with installed file ownership",
+    "backup": null,
+    "rollback": null
+  },
+  "pending_decisions": [
+    "Target hardware and architecture",
+    "Kernel release and final driver configuration",
+    "Bootloader, storage layout and security requirements",
+    "Runtime dependency and binary compatibility",
+    "Backup, recovery and exact target approval"
+  ],
+  "notes": [
+    "Illustrative ARM64 candidate; verify actual board, DTB, bootloader, firmware and peripheral support. No detected hardware or deployment permission."
+  ]
+}
