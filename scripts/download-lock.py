@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch pinned binary and corresponding source inputs; reject SHA-256 mismatches."""
 import argparse, concurrent.futures, hashlib, json, pathlib, subprocess
-p=argparse.ArgumentParser(); p.add_argument('lock',type=pathlib.Path);p.add_argument('dest',type=pathlib.Path);p.add_argument('--sources',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser(); p.add_argument('lock',type=pathlib.Path);p.add_argument('dest',type=pathlib.Path);p.add_argument('--sources',action='store_true');p.add_argument('--source-package');a=p.parse_args()
 lock=json.loads(a.lock.read_text());a.dest.mkdir(parents=True,exist_ok=True);base=lock['debian']['base_url'];jobs=[]
 def add(url,sha,out):
  jobs.append((url,sha,out))
@@ -10,6 +10,7 @@ add(k['url'],k['sha256'],a.dest/pathlib.PurePosixPath(k['url']).name)
 add(k['signature_url'],k['signature_sha256'],a.dest/pathlib.PurePosixPath(k['signature_url']).name)
 if a.sources:
  for pkg in lock['runtime_sources']:
+  if a.source_package and pkg['package']!=a.source_package:continue
   for f in pkg['files']:
    add(base+'/'+pkg['directory']+'/'+f['name'], f['sha256'], a.dest/'corresponding-source'/pkg['package']/f['name'])
 else:

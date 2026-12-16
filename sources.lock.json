@@ -586,6 +586,127 @@
         "Size": "29592",
         "Source": "jigit (1.22-4)"
       }
+    ],
+    "wifi-runtime": [
+      {
+        "Package": "libcap2",
+        "Version": "1:2.75-10+deb13u1+b3",
+        "Architecture": "amd64",
+        "Filename": "pool/main/libc/libcap2/libcap2_2.75-10+deb13u1+b3_amd64.deb",
+        "SHA256": "89fc4d34fc7a28ad6f0fcd0c561ab253b9dedf6f77f5a000b47c276c8295bf67",
+        "Size": "28988",
+        "Source": "libcap2 (1:2.75-10+deb13u1)"
+      },
+      {
+        "Package": "libdbus-1-3",
+        "Version": "1.16.2-2",
+        "Architecture": "amd64",
+        "Filename": "pool/main/d/dbus/libdbus-1-3_1.16.2-2_amd64.deb",
+        "SHA256": "bbcb711daff7e104b5f80f9b05475b6142674bfe65518a36a56e96a91068a3f5",
+        "Size": "177904",
+        "Source": "dbus"
+      },
+      {
+        "Package": "libnl-3-200",
+        "Version": "3.7.0-2",
+        "Architecture": "amd64",
+        "Filename": "pool/main/libn/libnl3/libnl-3-200_3.7.0-2_amd64.deb",
+        "SHA256": "ce5c153953016be42def7b105f37d55eae07a9608d1dfe6bcb03cc017fc384cb",
+        "Size": "59432",
+        "Source": "libnl3"
+      },
+      {
+        "Package": "libnl-genl-3-200",
+        "Version": "3.7.0-2",
+        "Architecture": "amd64",
+        "Filename": "pool/main/libn/libnl3/libnl-genl-3-200_3.7.0-2_amd64.deb",
+        "SHA256": "8f2f81ef4c6f8636f0b0cb2ff40b3c54a497d121f49c485620ae43c94782cd94",
+        "Size": "18136",
+        "Source": "libnl3"
+      },
+      {
+        "Package": "libnl-route-3-200",
+        "Version": "3.7.0-2",
+        "Architecture": "amd64",
+        "Filename": "pool/main/libn/libnl3/libnl-route-3-200_3.7.0-2_amd64.deb",
+        "SHA256": "1c8c95542688996cff8e954583642b10a3bd78b69954f565fda62144c2bc3897",
+        "Size": "181704",
+        "Source": "libnl3"
+      },
+      {
+        "Package": "libpcsclite1",
+        "Version": "2.3.3-1",
+        "Architecture": "amd64",
+        "Filename": "pool/main/p/pcsc-lite/libpcsclite1_2.3.3-1_amd64.deb",
+        "SHA256": "a8bc4725549060d1e696d358e32a3699d947d5381871553a290389830bebccbd",
+        "Size": "55248",
+        "Source": "pcsc-lite"
+      },
+      {
+        "Package": "libreadline8t64",
+        "Version": "8.2-6",
+        "Architecture": "amd64",
+        "Filename": "pool/main/r/readline/libreadline8t64_8.2-6_amd64.deb",
+        "SHA256": "eeadf2b5e755c9f183883feea2d9b5b28560284275d5f54d3e55d0923b1d0967",
+        "Size": "168832",
+        "Source": "readline"
+      },
+      {
+        "Package": "libsystemd0",
+        "Version": "257.13-1~deb13u1",
+        "Architecture": "amd64",
+        "Filename": "pool/main/s/systemd/libsystemd0_257.13-1~deb13u1_amd64.deb",
+        "SHA256": "ab0d4127b5e46e6f8c015a1db15a62ba9ae274cdefa150083adf90ada0600ea1",
+        "Size": "454648",
+        "Source": "systemd"
+      },
+      {
+        "Package": "wireless-regdb",
+        "Version": "2026.09.03-1~deb13u1",
+        "Architecture": "all",
+        "Filename": "pool/main/w/wireless-regdb/wireless-regdb_2026.09.03-1~deb13u1_all.deb",
+        "SHA256": "a38e446ad81bc015c15d99e17af6c76ad1bafe507d2f28b869cbbbba86f94d55",
+        "Size": "12548"
+      },
+      {
+        "Package": "wpasupplicant",
+        "Version": "2:2.10-24",
+        "Architecture": "amd64",
+        "Filename": "pool/main/w/wpa/wpasupplicant_2.10-24_amd64.deb",
+        "SHA256": "99f50410baddebd421497703ad9b6d0e05deb3dfda99a96b2814f630d9b84498",
+        "Size": "1426452",
+        "Source": "wpa"
+      }
+    ],
+    "wifi-firmware": [
+      {
+        "Package": "firmware-iwlwifi",
+        "Version": "20250410-2",
+        "Architecture": "all",
+        "Filename": "pool/non-free-firmware/f/firmware-nonfree/firmware-iwlwifi_20250410-2_all.deb",
+        "SHA256": "ec0e18c0214abb1402b244c41e8f6769ffb3f4d75486536c007c5bef95f08cf5",
+        "Size": "16693476",
+        "Source": "firmware-nonfree"
+      },
+      {
+        "Package": "firmware-mediatek",
+        "Version": "20250410-2",
+        "Architecture": "all",
+        "Filename": "pool/non-free-firmware/f/firmware-nonfree/firmware-mediatek_20250410-2_all.deb",
+        "SHA256": "957f82d72d413f4577f45bfad03237b1dd6f8693eddc226ac452f9c5d4187012",
+        "Size": "19598740",
+        "Source": "firmware-nonfree"
+      }
+    ],
+    "netboot-tools": [
+      {
+        "Package": "ipxe",
+        "Version": "1.21.1+git20250501.dad20602+dfsg-1",
+        "Architecture": "all",
+        "Filename": "pool/main/i/ipxe/ipxe_1.21.1+git20250501.dad20602+dfsg-1_all.deb",
+        "SHA256": "eeaca79dbde0fb86c102bf1d362c6f6a67ed0ddab38b3dd12e1b332339f5dd99",
+        "Size": "2480284"
+      }
     ]
   },
   "runtime_sources": [
@@ -1416,6 +1537,219 @@
           "sha256": "a46a471de805cc6240209938c449e9ad8b018390dfd026727e397d2b2f424eac",
           "size": 1169108,
           "name": "firmware-nonfree_20250410-2.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "package": "ipxe",
+      "version": "1.21.1+git20250501.dad20602+dfsg-1",
+      "directory": "pool/main/i/ipxe",
+      "files": [
+        {
+          "sha256": "879bd5d656fb064bd60cd5fd4ca5803c1eae90c26bf1c95f8e641098fe8c6f57",
+          "size": "3398",
+          "name": "ipxe_1.21.1+git20250501.dad20602+dfsg-1.dsc"
+        },
+        {
+          "sha256": "d11c3fdca632eef46f877be0a0e059b2a6b25febbd51e632192260384871dc7c",
+          "size": "2891228",
+          "name": "ipxe_1.21.1+git20250501.dad20602+dfsg.orig.tar.xz"
+        },
+        {
+          "sha256": "85d41a1587bf300f3b060d17516d6dc2b9efade2fc621e15d0ca1eb3e8de7f08",
+          "size": "24844",
+          "name": "ipxe_1.21.1+git20250501.dad20602+dfsg-1.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "package": "libcap2",
+      "version": "1:2.75-10+deb13u1",
+      "directory": "pool/main/libc/libcap2",
+      "files": [
+        {
+          "sha256": "cb6af220de216655ec55bb1f5abf3fa8f03e82c9956f120b313056e895c02ea6",
+          "size": "2714",
+          "name": "libcap2_2.75-10+deb13u1.dsc"
+        },
+        {
+          "sha256": "de4e7e064c9ba451d5234dd46e897d7c71c96a9ebf9a0c445bc04f4742d83632",
+          "size": "197868",
+          "name": "libcap2_2.75.orig.tar.xz"
+        },
+        {
+          "sha256": "c71b593e7c3160fd7f406641074d93462bbc4906c9243937a0e232f42d5c54d2",
+          "size": "833",
+          "name": "libcap2_2.75.orig.tar.xz.asc"
+        },
+        {
+          "sha256": "d375de2f743f112835fc0eef2a9c305c1109371954cf53e109b7f046fe58c1bc",
+          "size": "24628",
+          "name": "libcap2_2.75-10+deb13u1.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "package": "dbus",
+      "version": "1.16.2-2",
+      "directory": "pool/main/d/dbus",
+      "files": [
+        {
+          "sha256": "4bc35ba286891589d8ed9368da3d81db2a4d387144919850e4ea8e9ae2cf0364",
+          "size": "3712",
+          "name": "dbus_1.16.2-2.dsc"
+        },
+        {
+          "sha256": "0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2",
+          "size": "1115644",
+          "name": "dbus_1.16.2.orig.tar.xz"
+        },
+        {
+          "sha256": "108723e6bb2b0655abcb8ec7b06d27918bd7ac215f835ba086b45f9780cb529b",
+          "size": "833",
+          "name": "dbus_1.16.2.orig.tar.xz.asc"
+        },
+        {
+          "sha256": "f774fe3bd1ac24265e17c70999bfa26a92a15f2fb72e1fb8c64fa5d436fb9119",
+          "size": "66364",
+          "name": "dbus_1.16.2-2.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "package": "libnl3",
+      "version": "3.7.0-2",
+      "directory": "pool/main/libn/libnl3",
+      "files": [
+        {
+          "sha256": "5287128322f6236a8bcd272ab4f532cf0ad06fb9c99c9420e670977053e6d3cf",
+          "size": "3091",
+          "name": "libnl3_3.7.0-2.dsc"
+        },
+        {
+          "sha256": "9fe43ccbeeea72c653bdcf8c93332583135cda46a79507bfd0a483bb57f65939",
+          "size": "1000913",
+          "name": "libnl3_3.7.0.orig.tar.gz"
+        },
+        {
+          "sha256": "3055cc313bcdf37237a09adef5868a4743d58a36174c3d71242963883b0704f4",
+          "size": "22312",
+          "name": "libnl3_3.7.0-2.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "package": "pcsc-lite",
+      "version": "2.3.3-1",
+      "directory": "pool/main/p/pcsc-lite",
+      "files": [
+        {
+          "sha256": "196b3a5967bb805c4382d8428a39f9c7df01846c4e42c906131baedef5bfa5ee",
+          "size": "2394",
+          "name": "pcsc-lite_2.3.3-1.dsc"
+        },
+        {
+          "sha256": "cdff7d7153a0b37aa74e26dfec89ec7dc5c5286aa21b91b903e38739d227e8e7",
+          "size": "210592",
+          "name": "pcsc-lite_2.3.3.orig.tar.xz"
+        },
+        {
+          "sha256": "725840eeaff8d69a0410e4fd16a5b715a409a9c76c65a288b7b5e6422812d83e",
+          "size": "833",
+          "name": "pcsc-lite_2.3.3.orig.tar.xz.asc"
+        },
+        {
+          "sha256": "9026853375fc014f5d0052f5b6daf7f1d14e821e72f79d4f6c78ce1e3e1eb0e4",
+          "size": "20420",
+          "name": "pcsc-lite_2.3.3-1.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "package": "readline",
+      "version": "8.2-6",
+      "directory": "pool/main/r/readline",
+      "files": [
+        {
+          "sha256": "6f94c7144d6b6b1ff88aaebd81480e87f8773b7638031782aac12ef93ffd2e71",
+          "size": "2810",
+          "name": "readline_8.2-6.dsc"
+        },
+        {
+          "sha256": "3feb7171f16a84ee82ca18a36d7b9be109a52c04f492a053331d7d1095007c35",
+          "size": "3043952",
+          "name": "readline_8.2.orig.tar.gz"
+        },
+        {
+          "sha256": "d1cf806644dbce298cf929f1cc9b3af5a50cd7db97b6f69db280c1eb2f544376",
+          "size": "38396",
+          "name": "readline_8.2-6.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "package": "systemd",
+      "version": "257.13-1~deb13u1",
+      "directory": "pool/main/s/systemd",
+      "files": [
+        {
+          "sha256": "1b3405d671a82d1e20c9d99f52d4336aafe8543b28d04e91b7f1f586d3a667c7",
+          "size": "8696",
+          "name": "systemd_257.13-1~deb13u1.dsc"
+        },
+        {
+          "sha256": "1eb7d5f9ff8a426ff880a3cded9ce819613ba8003ac5ddde9eca162f14ddabe7",
+          "size": "16543653",
+          "name": "systemd_257.13.orig.tar.gz"
+        },
+        {
+          "sha256": "9c6e435d613b996efcdb3b7dd9a4cebaa745333a3f64dc722f3fad646f1fdc1a",
+          "size": "183128",
+          "name": "systemd_257.13-1~deb13u1.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "package": "wireless-regdb",
+      "version": "2026.09.03-1~deb13u1",
+      "directory": "pool/main/w/wireless-regdb",
+      "files": [
+        {
+          "sha256": "34c89f8058a053a80ad409a2e34247d3b0ed2e4cf8248bb5085ad77e92a98006",
+          "size": "2284",
+          "name": "wireless-regdb_2026.09.03-1~deb13u1.dsc"
+        },
+        {
+          "sha256": "b22e0901227b820cd1c280abe681a15b773a5103a5e10dc442e94ebb34cbf58d",
+          "size": "32056",
+          "name": "wireless-regdb_2026.09.03.orig.tar.xz"
+        },
+        {
+          "sha256": "7d04901a794c4661eaa41f3abceeb43a65233d710a64442b29be142a118144b1",
+          "size": "21728",
+          "name": "wireless-regdb_2026.09.03-1~deb13u1.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "package": "wpa",
+      "version": "2:2.10-24",
+      "directory": "pool/main/w/wpa",
+      "files": [
+        {
+          "sha256": "78e9a5913fa5f398a6ce8d8bcfb0ff1ab2f210363ee0b81225f3d524990bcb25",
+          "size": "2184",
+          "name": "wpa_2.10-24.dsc"
+        },
+        {
+          "sha256": "b39f85be9d8fd58adee1acae3735ec0a1f7bdc460fe3f6fd76a1d57e9ac910c6",
+          "size": "2549336",
+          "name": "wpa_2.10.orig.tar.xz"
+        },
+        {
+          "sha256": "50a74de691e325e7ac4b35be61d0e0309231c6ec06be0b797fb8715118384c3f",
+          "size": "95064",
+          "name": "wpa_2.10-24.debian.tar.xz"
         }
       ]
     }

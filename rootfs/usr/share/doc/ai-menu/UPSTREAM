@@ -1,0 +1,3 @@
+Based on the Linux launcher/menu design from deactivated0/ai-menu
+https://github.com/deactivated0/ai-menu/commit/36b5ccc040c038377e92f4428b19451d56920e17
+Adapted for on-demand native installers, safe normal permission defaults, and Claude Code support.

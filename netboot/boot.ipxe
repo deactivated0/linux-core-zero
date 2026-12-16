@@ -1,0 +1,12 @@
+#!ipxe
+echo Linux Core Zero network bootstrap v0.3.0
+imgtrust --permanent || goto failed
+dhcp || goto failed
+set base https://github.com/deactivated0/linux-core-zero/releases/download/v0.3.0
+imgfetch --name lcz.efi ${base}/linux-core-zero-0.3.0-x86_64.efi || goto failed
+imgverify --signer "Linux Core Zero v0.3.0" lcz.efi ${base}/linux-core-zero-0.3.0-x86_64.efi.sig || goto failed
+boot lcz.efi || goto failed
+:failed
+echo Network boot failed. Check wired UEFI network support, DHCP, clock and HTTPS.
+echo Use the full ISO if this firmware cannot network boot.
+shell

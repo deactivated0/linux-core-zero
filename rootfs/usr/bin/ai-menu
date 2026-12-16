@@ -1,0 +1,17 @@
+#!/bin/bash
+# Adapted from https://github.com/deactivated0/ai-menu (MIT)
+# Upstream: 36b5ccc040c038377e92f4428b19451d56920e17
+set -u
+if [[ $(id -u) == 0 ]]; then
+    echo 'Launching from the unprivileged seed account.'
+    exec su - seed -c ai
+fi
+export COLUMNS=1
+PS3='Select [1-12]: '
+select agent in Antigravity OpenCode Kiro Copilot FreeBuff Cline Kilo Codex 'Claude Code' Qoder Letta Quit; do
+    case $REPLY in
+        1|2|3|4|5|6|7|8|9|10|11) lcz-install --launch "$REPLY" || echo 'Agent exited or could not install. Run doctor for diagnostics.';;
+        12) exit;;
+        *) echo 'Invalid option.';;
+    esac
+done

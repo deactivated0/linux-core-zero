@@ -2,7 +2,7 @@
 # Install an explicitly selected agent from its documented vendor entry point.
 set -euo pipefail
 umask 077
-export PATH="$HOME/.local/bin:$HOME/.local/share/lcz/node/bin:$HOME/.opencode/bin:$HOME/.bun/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.local/share/lcz/node/bin:$HOME/.opencode/bin:$HOME/.bun/bin:$HOME/.gemini/antigravity-cli/bin:$HOME/.kilo/bin:$HOME/.qoder/entry:$HOME/.npm-global/bin:$PATH"
 names=(antigravity opencode kiro copilot freebuff cline kilo codex claude-code qoder letta)
 labels=('Antigravity' 'OpenCode' 'Kiro' 'Copilot' 'Freebuff' 'Cline' 'Kilo' 'Codex' 'Claude Code' 'Qoder' 'Letta')
 list() {
@@ -27,10 +27,12 @@ choose() {
 }
 url= pkg= shell=bash
 dry=0
+launch=0
 case "${1:-}" in
     --list) list; exit;;
     --help|-h) list; printf '\nUsage: agents | lcz-install NUMBER_OR_NAME | lcz-install --dry-run NAME\nAliases: install-NAME\n'; exit;;
     --dry-run) dry=1; shift;;
+    --launch) launch=1; shift;;
 esac
 if [[ ${0##*/} == install-* ]]; then
     selection=${0##*/install-}
@@ -54,6 +56,7 @@ fi
 (( dry == 0 )) || exit 0
 if [[ $(id -u) == 0 ]]; then
     printf 'Switching to unprivileged seed user. No remote installer runs as root.\n'
+    if (( launch )); then exec su - seed -c "lcz-install --launch $agent"; fi
     exec su - seed -c "lcz-install $agent"
 fi
 if command -v "$cmd" >/dev/null 2>&1; then
@@ -105,7 +108,8 @@ if ! command -v "$cmd" >/dev/null 2>&1; then
 fi
 printf 'Launch command: %s\nLFA skill: /linux-from-ai/SKILL.md\n' "$cmd"
 [[ "$agent" != codex ]] || printf 'Headless sign-in: codex login --device-auth\n'
-read -r -p 'Launch now? [y/N] ' answer || exit 0
+answer=y
+if (( ! launch )); then read -r -p 'Launch now? [y/N] ' answer || exit 0; fi
 if [[ "${answer,,}" == y || "${answer,,}" == yes ]]; then
     if [[ -n ${work:-} ]]; then rm -rf -- "$work"; trap - EXIT; fi
     exec "$cmd"

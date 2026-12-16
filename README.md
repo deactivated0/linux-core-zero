@@ -8,7 +8,16 @@ A minimal x86_64 UEFI live bootstrap environment for launching terminal-based to
 
 ## Current release
 
-**Experimental v0.2.0: 19.39 MiB (20,334,592 bytes), unchanged in size from v0.1.0.** See the [build report](BUILD-REPORT.md) for the measured ISO size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
+**Experimental v0.3.0: full 35.97 MiB, netboot 614 KiB.** See the [build report](BUILD-REPORT.md) for the measured ISO size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
+
+## Choose your boot image
+
+| Edition | Use it when |
+| :--- | :--- |
+| Full ISO (35.97 MiB) | You need the complete RAM-only Linux environment immediately, including selected wired and Wi-Fi adapter support. |
+| Netboot ISO (614 KiB) | You want the smallest possible boot medium and have wired DHCP through a UEFI Simple Network Protocol interface. |
+
+The netboot edition is a compact iPXE UEFI loader. It obtains a network address, downloads the exact signed-release EFI-wrapped Linux kernel and embedded rootfs used by the full ISO from the pinned v0.3.0 GitHub release, verifies its CMS signature, then boots it. It intentionally does not download the redundant ISO/FAT container. IPv4 wired firmware networking is required; Wi-Fi works only after the full system has been loaded (if the adapter is supported). See [netboot](docs/NETBOOT.md).
 
 ## Design
 
@@ -21,7 +30,7 @@ UEFI firmware
               └── BusyBox init → Bash TTY
 ~~~
 
-No GRUB, Limine, systemd, desktop, standalone package manager or package database, AI agent, compiler, Node.js, or Python is bundled. The verified BusyBox binary retains its upstream multicall applets, but package-management and unnecessary server applet links are omitted. The ISO contains one EFI image shared by UEFI El Torito and the appended GPT EFI partition for USB boot, avoiding a duplicate kernel copy.
+No GRUB, Limine, systemd init, desktop, standalone package manager or package database, AI agent, compiler, Node.js, or Python is bundled. A shared library from systemd is present only because the Debian Wi-Fi supplicant links it; it is not an init system or service. The verified BusyBox binary retains its upstream multicall applets, but package-management and unnecessary server applet links are omitted. The ISO contains one EFI image shared by UEFI El Torito and the appended GPT EFI partition for USB boot, avoiding a duplicate kernel copy.
 
 ## What is in the image?
 
@@ -33,9 +42,9 @@ No GRUB, Limine, systemd, desktop, standalone package manager or package databas
 | curl, OpenSSL, CA roots | Secure downloads, certificate validation |
 | Git and HTTPS transport | Clone repositories and AI skills |
 | Linux From AI | Complete text skill, modules, profiles and schemas at /linux-from-ai |
-| Agent launcher | Eleven on-demand installer choices, with no bundled AI agent |
+| AI Menu | Adapted from [ai-menu](https://github.com/deactivated0/ai-menu), eleven on-demand installer/launcher choices, no bundled agent |
 | Selected kernel drivers | EFI framebuffer, keyboard/USB, common wired Intel/Realtek NICs, NVMe/AHCI, USB storage, ext4/Btrfs/VFAT |
-| Realtek rtl_nic firmware | Selected wired Ethernet firmware, excluding Wi-Fi blobs |
+| Wi-Fi | cfg80211/mac80211, WPA2-Personal helper, selected Intel, Realtek, MediaTek and Atheros drivers and firmware |
 | User namespaces, seccomp, Landlock, PTYs, inotify | Native CLI and sandbox-related prerequisites |
 
 Application compatibility is a design target, not a guarantee. Agent releases and requirements can change. The Linux console has fewer terminal capabilities than a graphical terminal emulator.
@@ -56,11 +65,11 @@ ip route
 curl -I https://github.com
 ~~~
 
-DHCP works on supported wired interfaces if the driver initializes successfully and a DHCP server is available. No Wi-Fi supplicant is bundled. If TLS fails, check the clock and CA certificates rather than disabling verification; consult your network settings.
+DHCP works on supported wired interfaces if the driver initializes successfully and a DHCP server is available. Use `wifi` on TTY1 for supported WPA2-Personal adapters. The helper scans networks, asks for the actual regulatory country and accepts a hidden passphrase. Wi-Fi 7 Intel and unsupported firmware-dependent devices are not guaranteed. If TLS fails, check the clock and CA certificates rather than disabling verification; consult your network settings.
 
 ### Choose your AI terminal
 
-Run `agents` in either TTY to open the numbered menu:
+Run `ai` in either TTY to open the numbered menu. The LCZ adaptation keeps permission/sandbox defaults and does not auto-install every agent:
 
 | # | Agent | Install command | Launch |
 | :--- | :--- | :--- | :--- |
@@ -99,13 +108,31 @@ lfa --path
 lfa --show
 ~~~
 
-Paste the starter prompt from `lfa` into your agent to begin the hardware and preference interview. LFA is guidance, not an automatic root installer.
+Agent instruction files tell supported coding agents to recognize natural requests such as **Execute LFA** or **Install LFA**. They should call `lfa --resolve`, which obtains the latest official repository snapshot using Git, returns its absolute SKILL.md path and falls back to the bundled snapshot if offline. Launch from the seed home for project instruction discovery. This is also available manually with `lfa` and `lfa --path`. LFA is guidance, not an automatic root installer; individual agent discovery behavior remains untested.
 
-Leave RAM for unpacked agents and toolchains. System builds require an appropriate, explicitly approved build workspace and storage. All changes inside LCZ disappear when it powers off.
+Leave RAM for unpacked agents and toolchains. System builds require an appropriate, explicitly approved build workspace and storage. All changes inside LCZ disappear when it powers off unless you explicitly save a session using `persist`.
+
+## Built-in commands
+
+| Command | Purpose |
+| :--- | :--- |
+| `ai` | Open AI Menu; download only the chosen agent |
+| `lfa` | Start using Linux From AI; `lfa --resolve` refreshes the skill |
+| `wifi` | Connect to WPA2-Personal Wi-Fi, from root TTY1 |
+| `doctor` | Inspect network, clock, TLS and dependencies |
+| `hw` | Inspect CPU, RAM, PCI, USB, storage, NICs via kernel interfaces |
+| `persist` | Explicitly mount existing storage and save/restore selected seed-home snapshots |
+| `tools` | Download hash-pinned Fastfetch, jq, ripgrep or fzf on demand |
+| `bench` | Observe uptime, memory and CPU usage (not firmware-to-TTY benchmarks) |
+| `clean` | Confirm before deleting selected download caches |
+| `fetch` | Built-in tiny system summary |
+| `fastfetch` | Download and launch official Fastfetch on demand |
+
+See [usage and support](docs/COMMANDS.md). No GUI, automatic disk mounting, bundled package manager or unattended root agent.
 
 ## Build from source
 
-On a clean Debian 13 x86_64 build host, provide GCC/G++, make, binutils, pkg-config, libssl-dev, zlib1g-dev, libzstd-dev, Python 3, curl, dpkg-deb, xz, tar and GnuPG. The build is rootless; host-only tools are extracted from pinned Debian packages. No compiler or package manager is copied into the final ISO.
+On a clean Debian 13 x86_64 build host, provide GCC/G++, make, binutils, pkg-config, libssl-dev, zlib1g-dev, libzstd-dev, Python 3, curl, dpkg-deb, dpkg-source, OpenSSL, xz, tar, cpio and GnuPG. The build is rootless; host-only tools are extracted from pinned Debian packages. No compiler or package manager is copied into the final ISO.
 
 ~~~sh
 git clone https://github.com/deactivated0/linux-core-zero.git
@@ -113,14 +140,14 @@ cd linux-core-zero
 bash build.sh
 ~~~
 
-Outputs are placed in rebuild/dist/. The build uses SHA-256-pinned Debian package artifacts and validates the kernel signature against the pinned release-key fingerprint. If a pinned package is retired from the live Debian pool, retrieve that same filename and hash from the Debian snapshot archive, rather than silently using a newer binary. See [SOURCES.md](SOURCES.md).
+Both ISO outputs are placed in rebuild/dist/. The network launcher is pinned to the published v0.3.0 signed payload; rebuilding it does not sign a new payload or change the download URL. The build uses SHA-256-pinned Debian package artifacts and validates the kernel signature against the pinned release-key fingerprint. If a pinned package is retired from the live Debian pool, retrieve that same filename and hash from the Debian snapshot archive, rather than silently using a newer binary. See [SOURCES.md](SOURCES.md).
 
 The kernel fragment is [config/kernel.fragment](config/kernel.fragment). It starts from tinyconfig, rather than defconfig, and retains functionality needed for real applications. The image generator statically verifies ISO9660, GPT, UEFI El Torito, the EFI partition, and the x86-64 PE-wrapped kernel. Toolchain differences and packaging timestamps may prevent byte-identical rebuilds; exact input pinning does not by itself prove identical output.
 
 ## Scope and limitations
 
 - Minimal x86_64 UEFI only; BIOS, 32-bit, ARM and unsupported NICs are outside this release's scope.
-- Wired Ethernet only. Realtek and Intel device support depends on the exact ID and firmware.
+- Netboot requires wired IPv4 UEFI networking. The full ISO supports selected wired and Wi-Fi hardware; no universal firmware coverage. Wi-Fi helper supports WPA2-Personal, not every enterprise/captive portal/WPA3-only network.
 - No claim of universal physical compatibility or guaranteed AI-agent support. The ISO is a bootstrap candidate, not a complete distribution.
 - Direct disk installation of another OS is a separate, user-approved action; this project does not perform it.
 - The build does not create a test OS or mount user disks.

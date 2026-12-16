@@ -1,0 +1,9 @@
+#!/bin/sh
+. /etc/os-release
+printf 'Linux Core Zero %s\n' "$VERSION_ID"
+printf 'Kernel: %s\nArch: %s\n' "$(uname -r)" "$(uname -m)"
+awk -F: '/model name/{sub(/^ +/,"",$2);print "CPU: "$2;exit}' /proc/cpuinfo
+awk '/^MemTotal:/{t=$2}/^MemAvailable:/{a=$2}END{printf "RAM: %.0f / %.0f MiB\n",(t-a)/1024,t/1024}' /proc/meminfo
+printf 'Shell: %s\nTTY: %s\n' "${SHELL:-/bin/bash}" "$(tty 2>/dev/null || true)"
+printf 'Uptime: '; cut -d' ' -f1 /proc/uptime
+printf 'Skill: /linux-from-ai/SKILL.md\n'

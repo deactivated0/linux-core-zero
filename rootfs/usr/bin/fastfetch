@@ -1,0 +1,9 @@
+#!/bin/bash
+set -e
+if [[ $(id -u) == 0 ]]; then
+    args=''
+    if (( $# )); then printf -v args ' %q' "$@"; fi
+    exec su - seed -c "fastfetch$args"
+fi
+[[ -x "$HOME/.local/bin/fastfetch" ]] || tools fastfetch
+exec "$HOME/.local/bin/fastfetch" "$@"

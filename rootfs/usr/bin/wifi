@@ -1,0 +1,55 @@
+#!/bin/bash
+# Local WPA2-Personal connector using a protected, volatile configuration.
+set -euo pipefail
+umask 077
+if [[ $(id -u) != 0 ]]; then echo 'Switch to TTY1 (Ctrl+Alt+F1) and run wifi to configure the shared network.'; exit 1; fi
+interfaces=()
+for p in /sys/class/net/*; do
+    [[ -d "$p/wireless" || -e "$p/phy80211" ]] && interfaces+=("${p##*/}")
+done
+(( ${#interfaces[@]} )) || { echo 'No supported Wi-Fi interface found. Try wired Ethernet or a supported adapter.'; exit 1; }
+PS3='Select wireless interface: '
+select iface in "${interfaces[@]}" Quit; do
+    [[ $iface != Quit ]] || exit 0
+    [[ -n $iface ]] && break
+done
+[[ "$iface" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 1
+cfg="/run/lcz-wifi-$iface.conf"
+ctl() { wpa_cli -p /run/wpa_supplicant -i "$iface" "$@"; }
+if ctl ping 2>/dev/null | grep -q PONG; then
+    [[ -f "$cfg" ]] || { echo 'Another supplicant owns this interface. Stop it intentionally before using this helper.'; exit 1; }
+    read -r -p 'Replace current LCZ Wi-Fi connection? [y/N] ' ans || exit 0
+    [[ ${ans,,} == y || ${ans,,} == yes ]] || exit 0
+    ctl terminate >/dev/null
+    sleep 1
+fi
+ip link set "$iface" up
+read -r -p 'Country code (two letters, or Enter for default regulatory domain): ' country || exit 0
+[[ -z $country || $country =~ ^[A-Za-z]{2}$ ]] || { echo 'Invalid country code'; exit 1; }
+printf 'ctrl_interface=/run/wpa_supplicant\nupdate_config=0\n' >"$cfg"
+[[ -z $country ]] || printf 'country=%s\n' "${country^^}" >>"$cfg"
+wpa_supplicant -B -D nl80211 -i "$iface" -c "$cfg" -P "/run/lcz-wpa-$iface.pid"
+ctl scan >/dev/null || true
+sleep 3
+ctl scan_results || true
+read -r -p 'WPA2-Personal network SSID: ' ssid || exit 0
+# Reject unsafe config delimiters/control characters; do not interpolate arbitrary text into a config file.
+if [[ -z $ssid || ${#ssid} -gt 32 || $ssid == *\"* || $ssid == *\\* || $ssid =~ [[:cntrl:]] ]]; then echo 'Unsupported SSID'; exit 1; fi
+read -rs -p 'Wi-Fi passphrase: ' password || exit 0
+printf '\n'
+if (( ${#password}<8 || ${#password}>63 )); then echo 'Use an 8 to 63 character WPA2 passphrase.'; exit 1; fi
+# wpa_passphrase reads from stdin; the plaintext comment is removed.
+printf '%s\n' "$password" | wpa_passphrase "$ssid" | sed '/^[[:space:]]*#psk=/d' >>"$cfg"
+unset password
+ctl reconfigure
+for ((i=0;i<25;i++)); do
+    if ctl status | grep -q '^wpa_state=COMPLETED$'; then
+        udhcpc -i "$iface" -s /usr/sbin/lcz-dhcp -p "/run/udhcpc-$iface.pid" -b -t 3 -T 2
+        ctl status
+        exit
+    fi
+    sleep 1
+done
+echo 'Connection not established. Check passphrase, radio kill switch and WPA2 compatibility.'
+ctl status || true
+exit 1

@@ -1,6 +1,6 @@
 # On-demand CLI agents
 
-Run `agents` or `lcz-install NUMBER_OR_NAME`. Use `lcz-install --dry-run NAME` to see the vendor endpoint and launch command without downloading anything.
+Run `ai` or `lcz-install NUMBER_OR_NAME`. Use `lcz-install --dry-run NAME` to see the vendor endpoint and launch command without downloading anything.
 
 | Agent | Official source | Method |
 | --- | --- | --- |
@@ -26,6 +26,6 @@ Some vendors support device authorization or API keys; others require a browser 
 
 ## Limits
 
-No actual agent installation, interactive TTY behavior or authentication was tested on LCZ. Vendor scripts may need further utilities or depend on terminal capabilities not provided by the Linux virtual console. The image is intentionally RAM-only, and all downloaded agents and credentials are lost after shutdown. Additional agents and runtimes should remain on demand.
+No actual agent installation, interactive TTY behavior or authentication was tested on LCZ. Vendor scripts may need further utilities or depend on terminal capabilities not provided by the Linux virtual console. The image is intentionally RAM-only, and downloaded agents and credentials are lost after shutdown unless explicitly saved with persist. Additional agents and runtimes should remain on demand.
 
 Potential future extensions: Gemini CLI, Goose, Aider, Amp, Pi, optional tmux, a network diagnostic command and a device-login guide.

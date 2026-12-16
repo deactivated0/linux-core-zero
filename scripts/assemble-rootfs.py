@@ -19,13 +19,14 @@ def copy(rel):
   copy(target.relative_to(src))
  elif f.is_dir(): shutil.copytree(f,out,symlinks=True)
  else: shutil.copy2(f,out)
-for n in ('busybox','bash','curl','git','openssl'):
+for n in ('busybox','bash','curl','git','openssl','wpa_passphrase'):
  copy(pathlib.Path('usr/bin')/n)
+for n in ('wpa_supplicant','wpa_cli'): copy(pathlib.Path('usr/sbin')/n)
 copy(pathlib.Path('usr/lib64/ld-linux-x86-64.so.2'))
 for n in ('git-remote-http','git-remote-https'):
  copy(pathlib.Path('usr/lib/git-core')/n)
 (root/'usr/lib/git-core/git').symlink_to('../../bin/git')
-for path in ('usr/share/terminfo','usr/share/git-core/templates','usr/lib/x86_64-linux-gnu/ossl-modules','usr/lib/firmware/rtl_nic'):
+for path in ('usr/share/terminfo','usr/share/git-core/templates','usr/lib/x86_64-linux-gnu/ossl-modules','usr/lib/firmware'):
  if (src/path).exists():copy(pathlib.Path(path))
 # Carry the normal glibc runtime and libstdc++ even if no bundled executable needs them yet.
 libs=src/'usr/lib/x86_64-linux-gnu'

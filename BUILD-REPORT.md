@@ -1,28 +1,27 @@
-# v0.2.0 build report
+# v0.3.0 build report
 
-| Property | Observed result |
-| :--- | :--- |
-| ISO size | 20,334,592 bytes (19.39 MiB) |
-| Architecture/boot | x86_64 UEFI, direct Linux EFI stub; hybrid ISO9660/GPT/El Torito |
-| Kernel | 7.3.9-lcz, compiled from verified upstream source |
-| Initramfs | 43,298,828 uncompressed bytes, 693 entries |
-| SHA-256 | fe189d6ec70d4ed5147a806bd9b6364cfbaa50968333ff7561618e0267b1601a |
+| Artifact | Observed size | SHA-256 |
+| --- | --- | --- |
+| Full ISO | 37,722,112 bytes (35.97 MiB) | `86a98923b9f7cf9fc1545a9619f30478ebd451446a55bb3cd51a72ab83eb5776` |
+| Netboot ISO | 628,736 bytes (614 KiB) | `691fc1ccbd85d100ce3b2b7b86b126b799e94fe046cb1f6710b9fb7a19b96556` |
+| Shared EFI payload | 37,450,752 bytes (35.72 MiB) | `3a9bde30b8d9e9d2dab0219ec4426672a79dc4b0dafe2d7020c1379c9a157c1f` |
 
-The updated ISO is byte-for-byte the same length as v0.1.0, because the embedded skill and installer menu fit within the existing FAT image size. Its contents and SHA-256 have changed.
+Netboot artifact is 98.33% smaller on disk than the full ISO. It still downloads the full shared EFI payload during boot. The full edition is larger than v0.2.0 primarily because it contains a broader Wi-Fi driver set, selected offline firmware and supplicant libraries.
+
+Architecture: x86_64 UEFI. Kernel: Linux 7.3.9-lcz, built from the existing signature-verified upstream source; 51 required kernel features verified. Initramfs: 100,314,372 uncompressed bytes, 878 entries. Netboot: a pinned Debian-source iPXE SNP EFI loader with IPv4 HTTPS, mandatory image verification, embedded certificate roots and compact single-copy FAT partition.
 
 ## Completed checks
 
-- Debian signed InRelease and binary/source index SHA-256 verified against the archive keyring.
-- Kernel detached source signature verified with Greg Kroah-Hartman's published stable release fingerprint.
-- Locked .deb payload hashes and recursive ELF DT_NEEDED dependency copying completed without missing shared libraries.
-- Final kernel build completed successfully; 39 required kernel features passed config inspection.
-- All eleven installer command selections and aliases passed host-side dry-run checks, without downloading or executing any remote installer.
-- Bundled Linux From AI text snapshot, 13 modules, root path and user-skill links verified in the final initramfs.
-- Static initramfs archive integrity, mandatory executables, account ownership, CA bundle, UTF-8 locale and Realtek Ethernet firmware verified.
-- ISO9660 and GPT EFI System Partition verified. UEFI El Torito boot record present.
-- Exact x86-64 PE kernel recovered from the appended FAT EFI partition and matched to the compiled kernel.
-- The 117 Debian corresponding-source files and two kernel source/signature files were fetched and hash verified.
+- All package and corresponding-source hashes checked against the locked signed Debian metadata. 147 corresponding source inputs, plus the upstream Linux source and signature, verified.
+- Two x86-64 EFI-hybrid ISO9660/GPT/El Torito images compiled and packaged. The appended FAT partitions each contain exactly the expected EFI executable, verified by SHA-256.
+- Netboot script, fixed versioned payload URL, trust requirement and expected signer embedded in the iPXE binary.
+- Detached CMS signature for the same full EFI executable verified using the release CA. Private key material is not part of the repository, source archive or release.
+- Final rootfs static archive verified for executable paths, account ownership, full LFA text modules, AI menu and aliases, requested utility commands, CA roots, locale, regulatory database and selected firmware.
+- Bash syntax checks and all eleven agent selector dry runs completed without downloading or executing third-party installers. The actual AI agents, Node, and optional Fastfetch and tools are not bundled.
+- FAT partition uses a small 64 KiB rounding increment and shared single-copy GPT/El Torito layout, not duplicated kernel images.
 
 ## Not verified
 
-No assembled OS boot test, physical hardware or AI terminal execution was performed. The image is an experimental prerelease; the static checks do not establish boot success, active networking, actual boot time, memory usage, sandbox operation or agent compatibility. Kernel image is unsigned for Secure Boot. The ISO is UEFI-only and does not supply legacy BIOS boot or Wi-Fi support. The BusyBox binary retains its upstream applets, but standalone package managers/data and unwanted applet links are omitted. The FAT EFI image is shared with the GPT partition rather than duplicated inside the ISO9660 file tree; use raw image-writing tools, not tools that merely extract ISO files to USB.
+No assembled ISO was booted, no physical hardware or virtual machine test was run, and no Wi-Fi association, live iPXE HTTPS handshake, login, persistence operation, or agent execution was tested. Netboot requires working wired UEFI SNP, DHCP, IPv4 DNS/HTTPS and correct time. The full ISO supplies selected Wi-Fi firmware with limited coverage and a WPA2-Personal helper. No guarantee of universal Wi-Fi, USB, display or agent compatibility. Neither EFI executable is UEFI Secure Boot signed; the separate CMS signature for network integrity does not satisfy Secure Boot. Use raw image writing and the actual measured release checksum.
+
+The smallest absolute ISO is not claimed; the measured sizes reflect the chosen compatibility and security constraints.

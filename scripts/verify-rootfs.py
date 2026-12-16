@@ -37,13 +37,19 @@ assert 'usr/lib/locale/C.utf8/LC_CTYPE' in entries
 for prog in ('apt','apk','pacman','dpkg','dpkg-deb','node','npm','opencode','claude','codex','freebuff','gcc','python','python3'):
  assert f'usr/bin/{prog}' not in entries,f'Unexpected bundled program: {prog}'
 print(f'Initramfs verified: {len(entries)} entries, {len(data):,} bytes; mandatory executables and runtime assets present.')
-for alias in ('agents','install-antigravity','install-opencode','install-kiro','install-copilot','install-freebuff','install-cline','install-kilo','install-codex','install-claude-code','install-claude','install-qoder','install-letta'):
+for alias in ('install-antigravity','install-opencode','install-kiro','install-copilot','install-freebuff','install-cline','install-kilo','install-codex','install-claude-code','install-claude','install-qoder','install-letta'):
  assert resolve('usr/bin/'+alias)=='usr/bin/lcz-install', f'Missing installer alias: {alias}'
-for name in ('usr/bin/lcz-install','usr/bin/lfa'):
+assert resolve('usr/bin/ai')==resolve('usr/bin/agents')=='usr/bin/ai-menu'
+for name in ('usr/bin/lcz-install','usr/bin/ai-menu','usr/bin/lfa','usr/bin/wifi','usr/bin/hw','usr/bin/doctor','usr/bin/persist','usr/bin/tools','usr/bin/bench','usr/bin/clean','usr/bin/fetch','usr/bin/fastfetch','usr/bin/wpa_passphrase','usr/sbin/wpa_supplicant','usr/sbin/wpa_cli'):
  assert stat.S_ISREG(entries[name][0]) and entries[name][0]&0o111
 for name in ('linux-from-ai/SKILL.md','lfa/SKILL.md','home/seed/.agents/skills/linux-from-ai/SKILL.md','home/seed/.claude/skills/linux-from-ai/SKILL.md','home/seed/.config/opencode/skills/linux-from-ai/SKILL.md'):
  assert resolve(name)=='linux-from-ai/SKILL.md' and len(entries[resolve(name)][3])>0
 assert len([name for name in entries if name.startswith('linux-from-ai/skills/') and name.endswith('.md')])==13
 assert entries['linux-from-ai/SKILL.md'][1:3]==(0,0)
 assert not any(name.startswith('home/seed/.local/share/lcz/node/') for name in entries)
-print('Bundled LFA skill, 13 modules and eleven installer aliases verified; no Node.js runtime included.')
+assert 'usr/lib/firmware/regulatory.db' in entries
+assert any(name.startswith('usr/lib/firmware/iwlwifi-') for name in entries)
+assert any(name.startswith('usr/lib/firmware/rtw88/') for name in entries)
+assert any(name.startswith('usr/lib/firmware/mediatek/') for name in entries)
+assert 'home/seed/AGENTS.md' in entries
+print('LFA, AI Menu, requested helper commands, Wi-Fi userspace and curated firmware verified; agents and Node.js not bundled.')

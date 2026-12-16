@@ -15,10 +15,11 @@ for p in /sys/class/net/*; do
     [ -e "$p" ] || continue
     iface=${p##*/}
     [ "$iface" != lo ] || continue
+    [ ! -d "$p/wireless" ] && [ ! -e "$p/phy80211" ] || continue
     ip link set "$iface" up 2>/dev/null || continue
     udhcpc -i "$iface" -s /usr/sbin/lcz-dhcp -p "/run/udhcpc-$iface.pid" -b -t 3 -T 2 >/run/udhcpc-"$iface".log 2>&1 &
 done
 printf '\nLinux Core Zero | RAM-only bootstrap\n'
 printf 'TTY1: root recovery shell; TTY2: unprivileged seed shell (Ctrl+Alt+F2).\n'
 printf 'Use ip addr and ip route to inspect connectivity. No disk is mounted automatically.\n\n'
-printf 'Run agents to choose an AI terminal; lfa shows the bundled Linux From AI skill prompt.\n\n'
+printf 'Type ai for AI Menu, lfa for Linux From AI, wifi for wireless, doctor for diagnostics.\n\n'

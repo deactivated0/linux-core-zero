@@ -1,7 +1,31 @@
-#!/bin/sh
+#!/bin/bash
+set -eu
+bundled=/linux-from-ai
+resolve() {
+    if [[ $(id -u) == 0 ]]; then exec su - seed -c 'lfa --resolve'; fi
+    cache="$HOME/.local/share/lcz/lfa"
+    mkdir -p "$(dirname "$cache")"
+    scratch=$(mktemp -d "$(dirname "$cache")/.lfa-XXXXXX")
+    trap 'rm -rf -- "$scratch"' EXIT
+    echo 'Checking the official Linux From AI repository...' >&2
+    if GIT_TERMINAL_PROMPT=0 timeout 60 git clone --depth=1 --filter=blob:none --no-checkout https://github.com/deactivated0/linux-from-ai.git "$scratch/repo" >&2 &&
+       timeout 30 git -C "$scratch/repo" sparse-checkout set --no-cone /SKILL.md /skills/ /profiles/ /schemas/ /docs/ /examples/ /LICENSE >&2 &&
+       timeout 60 git -C "$scratch/repo" checkout >&2 &&
+       [[ -s "$scratch/repo/SKILL.md" && -d "$scratch/repo/skills" ]]; then
+        commit=$(git -C "$scratch/repo" rev-parse HEAD)
+        target="$cache/$commit"
+        mkdir -p "$cache"
+        if [[ ! -e "$target" ]]; then mv "$scratch/repo" "$target"; fi
+        printf '%s/SKILL.md\n' "$target"
+    else
+        echo 'Online skill refresh failed; using the bundled version.' >&2
+        printf '%s/SKILL.md\n' "$bundled"
+    fi
+}
 case "${1:-}" in
- --path) printf '/linux-from-ai/SKILL.md\n';;
- --show) cat /linux-from-ai/SKILL.md;;
- '') printf '%s\n' 'Paste this into your chosen agent:' '' 'Read /linux-from-ai/SKILL.md and its linked modules. Use Linux From AI. Interview me about my hardware, kernel, init, userspace, interface and other preferences. Produce an approved plan before changes. Do not boot a test system or write to disks without my explicit approval.';;
- *) echo 'Usage: lfa [--path|--show]' >&2; exit 2;;
+ --resolve|--update) resolve;;
+ --path) printf '%s/SKILL.md\n' "$bundled";;
+ --show) cat "$bundled/SKILL.md";;
+ '') printf '%s\n' 'Paste into your chosen agent:' '' 'Execute LFA. Run lfa --resolve to locate the latest Linux From AI skill (offline fallback included). Read the returned SKILL.md and linked modules. Interview me about hardware and preferences before planning. Never automatically modify physical disks or boot an assembled test system.';;
+ *) echo 'Usage: lfa [--path|--show|--resolve|--update]' >&2; exit 2;;
 esac

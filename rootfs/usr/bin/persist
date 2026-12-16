@@ -1,0 +1,51 @@
+#!/bin/bash
+# Optional explicit save/restore of the seed home to an already mounted local filesystem.
+set -euo pipefail
+umask 077
+usage() {
+    printf '%s\n' 'persist mount /dev/PARTITION   (root TTY1)' 'persist save                    (seed TTY2)' 'persist restore SNAPSHOT        (seed TTY2)' '' 'Mount an existing Linux filesystem, never format it. Save includes the whole seed home, possibly containing agent credentials. No automatic saving or restoration.'
+}
+mountpoint=/mnt/lcz-persist
+case "${1:-}" in
+ mount)
+    [[ $(id -u) == 0 && $# == 2 && -b "$2" ]] || { usage; exit 2; }
+    dev=$(realpath "$2")
+    [[ "$dev" == /dev/* ]] || exit 2
+    grep -q " $mountpoint " /proc/mounts && { echo 'Persistence mount already exists'; exit 1; }
+    printf 'Requested existing partition: %s\n' "$dev"
+    cat /proc/partitions
+    read -r -p 'Mount read-write and create/use LCZ storage there? Type the exact device path: ' confirm || exit 0
+    [[ "$confirm" == "$dev" ]] || exit 0
+    mkdir -p "$mountpoint"
+    mount -o rw,nodev,nosuid,noexec "$dev" "$mountpoint"
+    target="$mountpoint/linux-core-zero"
+    if [[ -L "$target" ]]; then echo 'Refusing a symlink destination'; exit 1; fi
+    if [[ ! -e "$target" ]]; then mkdir -m 700 "$target"; chown 1000:1000 "$target"; fi
+    [[ -d "$target" && $(stat -c '%u' "$target") == 1000 && $(stat -c '%a' "$target") == 700 ]] || { echo 'Not a private seed-owned directory on a supported Linux filesystem.'; exit 1; }
+    echo 'Persistence ready. Switch to TTY2 to save or restore.'
+    ;;
+ save|restore)
+    [[ $(id -u) == 1000 ]] || { echo 'Use seed on TTY2.'; exit 1; }
+    grep -q " $mountpoint " /proc/mounts || { echo 'First mount an existing partition using persist mount on TTY1.'; exit 1; }
+    target="$mountpoint/linux-core-zero"
+    [[ -d "$target" && ! -L "$target" && -w "$target" && $(stat -c '%a' "$target") == 700 ]] || exit 1
+    if [[ $1 == save ]]; then
+        echo 'This stores your entire seed home, including any plaintext API keys, agent credentials, history and downloaded binaries, on the selected disk. Use only trusted encrypted storage.'
+        read -r -p 'Type SAVE to confirm: ' confirm || exit 0
+        [[ $confirm == SAVE ]] || exit 0
+        snap="$target/session-$(date -u +%Y%m%dT%H%M%SZ)"
+        mkdir -m 700 "$snap"
+        cp -a "$HOME/." "$snap/"
+        printf 'Saved snapshot: %s\n' "${snap##*/}"
+    else
+        [[ $# == 2 && "$2" =~ ^session-[0-9]{8}T[0-9]{6}Z$ ]] || { echo 'Available snapshots:'; ls -1 "$target"; exit 2; }
+        src="$target/$2"
+        [[ -d "$src" && ! -L "$src" ]] || exit 1
+        echo 'Restore only your own trusted snapshot. Existing home files are not overwritten.'
+        read -r -p 'Type RESTORE to confirm: ' confirm || exit 0
+        [[ $confirm == RESTORE ]] || exit 0
+        cp -an "$src/." "$HOME/"
+    fi
+    ;;
+ *) usage;;
+esac

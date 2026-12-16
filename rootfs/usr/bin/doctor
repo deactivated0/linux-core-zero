@@ -1,0 +1,11 @@
+#!/bin/sh
+fetch
+printf '\nNetwork:\n'; ip addr; ip route
+printf '\nDNS:\n'; cat /etc/resolv.conf 2>/dev/null || echo 'No resolver configured'
+printf '\nWireless interfaces:\n'
+for i in /sys/class/net/*; do [ -d "$i/wireless" ] || [ -e "$i/phy80211" ] || continue; echo "${i##*/}"; done
+printf '\nClock: '; date -u
+printf '\nRuntime:\n'
+for x in bash curl git openssl wpa_supplicant wpa_cli node npm; do command -v "$x" || printf '%s: not present\n' "$x"; done
+printf '\nHTTPS check to GitHub:\n'
+if curl -fsSI --connect-timeout 5 --max-time 12 https://github.com >/dev/null; then echo 'HTTPS OK'; else echo 'HTTPS failed: inspect connectivity, DNS, clock, or CA trust.'; fi

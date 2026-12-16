@@ -1,0 +1,8 @@
+#!/bin/sh
+# Observed snapshots only, not a claimed cold-boot benchmark.
+fetch
+printf 'Load averages: '; cat /proc/loadavg
+printf 'CPU busy fraction over 2 seconds: '
+a=$(head -n 1 /proc/stat); sleep 2; b=$(head -n 1 /proc/stat)
+awk -v a="$a" -v b="$b" 'BEGIN{split(a,x);split(b,y);for(i=2;i<=9;i++)d+=y[i]-x[i];idle=y[5]-x[5]+y[6]-x[6];if(d>0)printf "%.2f%%\n",100*(d-idle)/d;else print "unavailable"}'
+echo 'Uptime is time since kernel boot, not firmware-to-TTY latency.'

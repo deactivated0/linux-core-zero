@@ -1,6 +1,6 @@
 if [ "$(id -u)" = 0 ]; then HOME=/root; else HOME=/home/seed; fi
 export HOME
-export PATH="$HOME/.local/bin:$HOME/.local/share/lcz/node/bin:$HOME/.local/share/kiro-cli/bin:$HOME/.opencode/bin:$HOME/.bun/bin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin"
+export PATH="$HOME/.local/bin:$HOME/.local/share/lcz/node/bin:$HOME/.local/share/kiro-cli/bin:$HOME/.opencode/bin:$HOME/.bun/bin:$HOME/.gemini/antigravity-cli/bin:$HOME/.kilo/bin:$HOME/.qoder/entry:$HOME/.npm-global/bin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin"
 export TERM="${TERM:-linux}"
 export LANG=C.UTF-8
 export LC_ALL=C.UTF-8

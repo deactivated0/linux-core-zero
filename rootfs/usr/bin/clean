@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+[[ $(id -u) != 0 ]] || exec su - seed -c clean
+printf 'Remove only npm download cache and the LCZ temporary download directory (if present). Agents, skills and configuration are retained.\n'
+for p in "$HOME/.npm/_cacache" "$HOME/.cache/lcz-downloads"; do [[ ! -d "$p" ]] || du -sh "$p"; done
+read -r -p 'Remove these caches? [y/N] ' reply || exit 0
+[[ ${reply,,} == y || ${reply,,} == yes ]] || exit 0
+rm -rf -- "$HOME/.npm/_cacache" "$HOME/.cache/lcz-downloads"

@@ -16,10 +16,10 @@ with iso.open('rb') as f:
 with tempfile.TemporaryDirectory() as td:
  p=pathlib.Path(td)/'BOOTX64.EFI'
  subprocess.run(['mcopy','-i',str(iso)+'@@'+str(esp[0]*512),'::/EFI/BOOT/BOOTX64.EFI',str(p)],check=True)
- assert hashlib.sha256(p.read_bytes()).digest()==hashlib.sha256(kernel.read_bytes()).digest(),'Wrong ESP kernel'
+ assert hashlib.sha256(p.read_bytes()).digest()==hashlib.sha256(kernel.read_bytes()).digest(),'Wrong ESP executable'
  b=p.read_bytes();assert b[:2]==b'MZ','No EFI PE header'
  off=struct.unpack_from('<I',b,60)[0];assert b[off:off+4]==b'PE\0\0','No PE signature'
  assert struct.unpack_from('<H',b,off+4)[0]==0x8664,'Not x86-64 EFI'
 report=subprocess.check_output(['xorriso','-indev',str(iso),'-report_el_torito','plain'],stderr=subprocess.STDOUT,text=True)
 assert 'UEFI' in report,'No UEFI El Torito boot entry'
-print(f'ISO9660, GPT ESP, UEFI El Torito and exact PE x86-64 kernel verified: {iso.stat().st_size:,} bytes')
+print(f'ISO9660, GPT ESP, UEFI El Torito and exact PE x86-64 executable verified: {iso.stat().st_size:,} bytes')

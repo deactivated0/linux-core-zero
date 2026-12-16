@@ -1,0 +1,17 @@
+#!/bin/sh
+printf 'CPU: '; awk -F: '/model name/{sub(/^ +/,"",$2);print $2;exit}' /proc/cpuinfo
+printf 'Logical CPUs: '; grep -c '^processor' /proc/cpuinfo
+awk '/^MemTotal:/{printf "RAM: %.1f GiB\n",$2/1048576}' /proc/meminfo
+printf '\nPCI devices (class vendor device driver):\n'
+for d in /sys/bus/pci/devices/*; do
+ [ -d "$d" ] || continue
+ driver=$(readlink "$d/driver" 2>/dev/null || true)
+ printf '%s %s %s %s %s\n' "${d##*/}" "$(cat "$d/class")" "$(cat "$d/vendor")" "$(cat "$d/device")" "${driver##*/}"
+done
+printf '\nNetwork interfaces:\n'; ip link
+printf '\nBlock devices:\n'; cat /proc/partitions
+printf '\nUSB devices:\n'
+for d in /sys/bus/usb/devices/*; do
+ [ -r "$d/idVendor" ] || continue
+ printf '%s:%s %s\n' "$(cat "$d/idVendor")" "$(cat "$d/idProduct")" "$(cat "$d/product" 2>/dev/null || true)"
+done
