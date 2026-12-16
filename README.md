@@ -6,6 +6,10 @@ A minimal x86_64 UEFI live bootstrap environment for launching terminal-based to
 
 [Releases](https://github.com/deactivated0/linux-core-zero/releases) · [Build](#build-from-source) · [Runtime](#what-is-in-the-image) · [Source provenance](SOURCES.md)
 
+## First build
+
+**19.39 MiB** (20,334,592 bytes) for the initial x86_64 ISO. See the [v0.1.0 build report](BUILD-REPORT.md) for the observed artifact size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
+
 ## Design
 
 LCZ is not an installer or a conventional package-managed distribution. It starts a writable RAM-only root filesystem with a Linux kernel, BusyBox init and Bash. It does not mount, partition or write to physical disks automatically. Wired DHCP runs in the background.
@@ -17,7 +21,7 @@ UEFI firmware
               └── BusyBox init → Bash TTY
 ~~~
 
-No GRUB, Limine, systemd, desktop, package manager, AI agent, compiler, Node.js, or Python is bundled. The ISO contains one EFI image shared by UEFI El Torito and the appended GPT EFI partition for USB boot, avoiding a duplicate kernel copy.
+No GRUB, Limine, systemd, desktop, standalone package manager or package database, AI agent, compiler, Node.js, or Python is bundled. The verified BusyBox binary retains its upstream multicall applets, but package-management and unnecessary server applet links are omitted. The ISO contains one EFI image shared by UEFI El Torito and the appended GPT EFI partition for USB boot, avoiding a duplicate kernel copy.
 
 ## What is in the image?
 

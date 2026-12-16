@@ -48,6 +48,7 @@ while True:
 # not an assembled OS execution or test.
 apps=subprocess.check_output([str(src/'usr/bin/busybox'),'--list-full'],text=True).splitlines()
 for app in apps:
+ if pathlib.PurePosixPath(app).name in {'dpkg','dpkg-deb','rpm','rpm2cpio','telnetd','ftpd','httpd'}: continue
  if app.startswith(('bin/','sbin/')): app='usr/'+app
  if not app.startswith(('usr/bin/','usr/sbin/')):continue
  q=root/app

@@ -24,6 +24,7 @@ mkdir -p "$work/extracted/usr/lib/firmware" "$work/extracted/usr/share/doc/firmw
 cp -a "$work/firmware/usr/lib/firmware/rtl_nic" "$work/extracted/usr/lib/firmware/"
 cp "$work/firmware/usr/share/doc/firmware-realtek/copyright" "$work/extracted/usr/share/doc/firmware-realtek/"
 python3 scripts/assemble-rootfs.py "$work/extracted" rootfs "$work/root" "$work/rootfs.cpio"
+python3 scripts/verify-rootfs.py "$work/rootfs.cpio"
 tar -xJf "$work/downloads/linux-7.3.9.tar.xz" -C "$work/source"
 T="$work/tools"; S="$work/source/linux-7.3.9"; B="$work/kbuild"
 export PATH="$T/usr/bin:$PATH" BISON_PKGDATADIR="$T/usr/share/bison" M4="$T/usr/bin/m4"
