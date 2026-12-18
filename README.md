@@ -10,6 +10,12 @@ A minimal x86_64 UEFI live bootstrap environment for launching terminal-based to
 
 **Experimental v0.3.0: full 35.97 MiB, netboot 614 KiB.** See the [build report](BUILD-REPORT.md) for the measured ISO size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
 
+## Additional architecture and BIOS targets
+
+Build a legacy BIOS x86_64 or i686 ISO, an ARM64 UEFI ISO, or an ARMv7 U-Boot kernel and device-tree archive using `bash build.sh --target TARGET`. These targets use separate build paths. The original full and netboot releases remain x86_64 UEFI.
+
+See [architecture builds](docs/ARCHITECTURES.md) for commands, prerequisites, hardware constraints and verification status.
+
 ## Choose your boot image
 
 | Edition | Use it when |
@@ -150,7 +156,7 @@ The kernel fragment is [config/kernel.fragment](config/kernel.fragment). It star
 
 ## Scope and limitations
 
-- Minimal x86_64 UEFI only; BIOS, 32-bit, ARM and unsupported NICs are outside this release's scope.
+- The published v0.3.0 images are x86_64 UEFI only. Additional source build targets for BIOS, i686 and ARM are documented in [architecture builds](docs/ARCHITECTURES.md). Their hardware and runtime support differs by target.
 - Netboot requires wired IPv4 UEFI networking. The full ISO supports selected wired and Wi-Fi hardware; no universal firmware coverage. Wi-Fi helper supports WPA2-Personal, not every enterprise/captive portal/WPA3-only network.
 - No claim of universal physical compatibility or guaranteed AI-agent support. The ISO is a bootstrap candidate, not a complete distribution.
 - Direct disk installation of another OS is a separate, user-approved action; this project does not perform it.

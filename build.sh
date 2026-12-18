@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 # Rootless reproducible-input build recipe. Run on x86_64 Debian 13 or equivalent.
+if [[ ${1:-} == --target ]]; then
+  shift
+  exec bash "$(dirname "$0")/scripts/build-portable.sh" "$@"
+fi
 set -euo pipefail
 cd "$(dirname "$0")"
 project=$(pwd)
