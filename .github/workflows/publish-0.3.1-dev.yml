@@ -1,0 +1,70 @@
+name: Publish Linux Core Zero 0.3.1 development release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-0.3.1-dev.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-lcz-0.3.1-dev
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LCZ_FULL_VERSION: 0.3.1-dev
+    steps:
+      - name: Check out exact release source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check release does not already exist
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.3.1-dev" >/dev/null 2>&1; then
+            echo 'Release tag already exists; refusing to replace it.' >&2
+            exit 1
+          fi
+      - name: Build and statically verify full ISO
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work debian:trixie bash -euo pipefail -c '
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y --no-install-recommends gcc g++ make binutils pkg-config libssl-dev zlib1g-dev libzstd-dev libelf-dev python3 curl dpkg-dev openssl xz-utils tar cpio gnupg ca-certificates bc bison flex xorriso mtools
+            LCZ_FULL_ONLY=1 LCZ_FULL_VERSION=0.3.1-dev JOBS=2 bash build.sh
+          '
+          sudo chown "$(id -u):$(id -g)" rebuild rebuild/dist
+          cd rebuild/dist
+          sha256sum -c linux-core-zero-0.3.1-dev-x86_64.iso.sha256
+      - name: Collect corresponding source
+        run: |
+          mkdir -p rebuild/release-source/project
+          git archive "$GITHUB_SHA" | tar -xf - -C rebuild/release-source/project
+          python3 scripts/download-lock.py sources.lock.json rebuild/release-source/inputs --sources
+          cp rebuild/kbuild/.config rebuild/release-source/kernel.config
+          tar -C rebuild -cf rebuild/dist/linux-core-zero-0.3.1-dev-corresponding-source.tar release-source
+          cd rebuild/dist
+          sha256sum linux-core-zero-0.3.1-dev-corresponding-source.tar > linux-core-zero-0.3.1-dev-corresponding-source.tar.sha256
+      - name: Publish prerelease
+        run: |
+          cat > release-notes.md <<'NOTES'
+          Full x86_64 UEFI development ISO with POSIX file locking for SQLite, a compact AI menu, private OpenCode error logs and a seed-user launcher.
+
+          The ISO and checksum were built and statically verified by GitHub Actions from the tagged source. Physical boot and OpenCode execution have not been verified. The netboot image still uses the earlier signed payload and is not included in this release.
+
+          Verify the ISO with sha256sum -c linux-core-zero-0.3.1-dev-x86_64.iso.sha256.
+          NOTES
+          gh release create v0.3.1-dev --target "$GITHUB_SHA" --prerelease \
+            --title 'Linux Core Zero 0.3.1-dev' --notes-file release-notes.md \
+            rebuild/dist/linux-core-zero-0.3.1-dev-x86_64.iso \
+            rebuild/dist/linux-core-zero-0.3.1-dev-x86_64.iso.sha256 \
+            rebuild/dist/linux-core-zero-0.3.1-dev-corresponding-source.tar \
+            rebuild/dist/linux-core-zero-0.3.1-dev-corresponding-source.tar.sha256
