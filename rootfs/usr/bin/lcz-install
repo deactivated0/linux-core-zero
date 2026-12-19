@@ -55,14 +55,12 @@ else
 fi
 (( dry == 0 )) || exit 0
 if [[ $(id -u) == 0 ]]; then
-    printf 'Switching to unprivileged seed user. No remote installer runs as root.\n'
-    if (( launch )); then exec su - seed -c "lcz-install --launch $agent"; fi
-    exec su - seed -c "lcz-install $agent"
+    printf 'Running as root. Installed tools can access the live system and mounted disks.\n'
 fi
 if command -v "$cmd" >/dev/null 2>&1; then
     printf 'Already available: %s\n' "$(command -v "$cmd")"
 else
-    printf '\nAgent binaries are downloaded to this RAM-only session. Vendor login may be required.\n'
+    printf '\nDownloads go to the current home directory. Vendor login may be required.\n'
     read -r -p 'Download from the source shown? [y/N] ' answer || exit 0
     [[ "${answer,,}" == y || "${answer,,}" == yes ]] || exit 0
     work=$(mktemp -d)
@@ -71,6 +69,7 @@ else
         curl -fLsS --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 600 -o "$2" "$1"
     }
     if [[ -n "$pkg" ]]; then
+        [[ $(uname -m) == x86_64 ]] || { echo 'This installer currently supports x86_64 only.' >&2; exit 1; }
         node_dir="$HOME/.local/share/lcz/node"
         if [[ ! -x "$node_dir/bin/node" || ! -x "$node_dir/bin/npm" ]]; then
             [[ ! -e "$node_dir" ]] || { echo "Incomplete runtime: $node_dir. Inspect before removing." >&2; exit 1; }
@@ -87,6 +86,7 @@ else
         mkdir -p "$HOME/.local"
         npm install --registry https://registry.npmjs.org --global --prefix "$HOME/.local" "$pkg"
     else
+        case "$(uname -m)" in x86_64|aarch64) ;; *) echo 'Vendor CLI installers require a supported 64-bit architecture. Use lfa for the bundled skill.' >&2; exit 1;; esac
         fetch "$url" "$work/install.sh"
         printf '\nDownloaded script SHA-256 (local fingerprint, not vendor authentication):\n'
         sha256sum "$work/install.sh"
@@ -113,5 +113,5 @@ if (( ! launch )); then read -r -p 'Launch now? [y/N] ' answer || exit 0; fi
 if [[ "${answer,,}" == y || "${answer,,}" == yes ]]; then
     if [[ -n ${work:-} ]]; then rm -rf -- "$work"; trap - EXIT; fi
     if [[ $agent == opencode ]]; then exec /usr/bin/lcz-opencode; fi
-    exec "$cmd"
+    exec lcz-run-agent "$agent" "$cmd"
 fi

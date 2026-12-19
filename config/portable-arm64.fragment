@@ -27,3 +27,6 @@ CONFIG_USB_XHCI_PCI=y
 CONFIG_FB=y
 CONFIG_FB_EFI=y
 CONFIG_FRAMEBUFFER_CONSOLE=y
+
+# Used when the EFI loader supplies no command line.
+CONFIG_CMDLINE="video=efifb:auto"

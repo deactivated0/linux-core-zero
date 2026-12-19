@@ -2,7 +2,6 @@
 set -eu
 bundled=/linux-from-ai
 resolve() {
-    if [[ $(id -u) == 0 ]]; then exec su - seed -c 'lfa --resolve'; fi
     cache="$HOME/.local/share/lcz/lfa"
     mkdir -p "$(dirname "$cache")"
     scratch=$(mktemp -d "$(dirname "$cache")/.lfa-XXXXXX")

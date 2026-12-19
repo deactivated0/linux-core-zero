@@ -7,7 +7,8 @@ mkdir -p /dev/pts /dev/shm /run /tmp
 mount -t devpts -o mode=0620,gid=5,ptmxmode=0666 devpts /dev/pts
 mount -t tmpfs -o mode=1777 tmpfs /dev/shm
 mount -t tmpfs -o mode=0755 tmpfs /run
-mkdir -p /run/user/1000
+mkdir -p /run/user/0 /run/user/1000
+chmod 0700 /run/user/0
 chown 1000:1000 /run/user/1000
 chmod 0700 /run/user/1000
 mount -t tmpfs -o mode=1777 tmpfs /tmp
@@ -28,7 +29,4 @@ for p in /sys/class/net/*; do
     ip link set "$iface" up 2>/dev/null || continue
     udhcpc -i "$iface" -s /usr/sbin/lcz-dhcp -p "/run/udhcpc-$iface.pid" -b -t 3 -T 2 >/run/udhcpc-"$iface".log 2>&1 &
 done
-printf '\nLinux Core Zero | RAM-only bootstrap\n'
-printf 'TTY1: root recovery shell; TTY2: unprivileged seed shell (Ctrl+Alt+F2).\n'
-printf 'Use ip addr and ip route to inspect connectivity. No disk is mounted automatically.\n\n'
-printf 'Type ai for AI Menu, lfa for Linux From AI, wifi for wireless, doctor for diagnostics.\n\n'
+# The login shell displays the compact console banner.

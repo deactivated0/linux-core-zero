@@ -1,4 +1,4 @@
-if [ "$(id -u)" = 0 ]; then HOME=/root; else HOME=/home/seed; fi
+case "$(id -u)" in 0) HOME=/root;; 1000) HOME=/home/seed;; *) HOME=${HOME:-/};; esac
 export HOME
 export PATH="$HOME/.local/bin:$HOME/.local/share/lcz/node/bin:$HOME/.local/share/kiro-cli/bin:$HOME/.opencode/bin:$HOME/.bun/bin:$HOME/.gemini/antigravity-cli/bin:$HOME/.kilo/bin:$HOME/.qoder/entry:$HOME/.npm-global/bin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin"
 export TERM="${TERM:-linux}"
@@ -13,9 +13,16 @@ umask 022
 export LFA_HOME=/linux-from-ai
 export LFA_SKILL=/linux-from-ai/SKILL.md
 
-# Give unprivileged CLI agents a private runtime directory.
-if [ "$(id -u)" = 1000 ] && [ -d /run/user/1000 ] && [ -O /run/user/1000 ]; then
-    export XDG_RUNTIME_DIR=/run/user/1000
+# Give each login a private runtime directory.
+lcz_runtime=/run/user/$(id -u)
+if [ -d "$lcz_runtime" ] && [ -O "$lcz_runtime" ]; then
+    export XDG_RUNTIME_DIR="$lcz_runtime"
 fi
-# The launcher switches root callers to the seed account and keeps errors private.
+unset lcz_runtime
+# Launch agents as the current user. Vendor approvals still apply.
 opencode() { /usr/bin/lcz-opencode "$@"; }
+codex() { /usr/bin/lcz-run-agent codex codex "$@"; }
+claude() { /usr/bin/lcz-run-agent claude-code claude "$@"; }
+if [ -n "${BASH_VERSION:-}" ] && [ -t 1 ]; then
+    case "$-" in *i*) if shopt -q login_shell && [ -z "${LCZ_NO_BANNER:-}" ]; then /usr/bin/lcz-console banner; fi;; esac
+fi

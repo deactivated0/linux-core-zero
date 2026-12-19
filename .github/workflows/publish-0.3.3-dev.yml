@@ -1,0 +1,109 @@
+name: Publish Linux Core Zero 0.3.3 development release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-0.3.3-dev.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-lcz-0.3.3-dev
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86_64, bios-i686, uefi-arm64, uboot-armv7]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and collect target
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          docker run --rm -e TARGET -e GITHUB_SHA -v "$PWD:/work" -w /work debian:trixie bash -euo pipefail -c '
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y --no-install-recommends gcc g++ make binutils pkg-config libssl-dev zlib1g-dev libzstd-dev libelf-dev python3 curl dpkg-dev openssl xz-utils tar cpio gnupg ca-certificates bc bison flex git xorriso mtools grub-pc-bin grub-common debian-archive-keyring gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu gcc-arm-linux-gnueabihf binutils-arm-linux-gnueabihf busybox
+            mkdir -p rebuild/publish
+            LCZ_TEST_BUSYBOX=$(command -v busybox) python3 scripts/test-tools.py
+            python3 scripts/test-launchers.py
+            if [ "$TARGET" = x86_64 ]; then
+              LCZ_FULL_ONLY=1 LCZ_FULL_VERSION=0.3.3-dev JOBS=2 bash build.sh
+              LCZ_FULL_VERSION=0.3.3-dev JOBS=2 bash build.sh --target bios-x86_64
+              cp rebuild/dist/linux-core-zero-0.3.3-dev-x86_64.iso rebuild/publish/
+              cp rebuild/dist/linux-core-zero-bios-x86_64.iso rebuild/publish/
+              mkdir -p rebuild/release-source/project
+              git -c safe.directory=/work archive "$GITHUB_SHA" | tar -xf - -C rebuild/release-source/project
+              python3 scripts/download-lock.py sources.lock.json rebuild/release-source/inputs --sources
+              cp rebuild/kbuild/.config rebuild/release-source/kernel-x86_64.config
+              tar -C rebuild -cf rebuild/publish/linux-core-zero-0.3.3-dev-corresponding-source.tar release-source
+            else
+              LCZ_PORTABLE_SOURCES=1 JOBS=2 bash build.sh --target "$TARGET"
+              work="rebuild/portable-$TARGET"
+              find "$work/dist" -maxdepth 1 -type f \( -name "*.iso" -o -name "*.tar.gz" \) -exec cp {} rebuild/publish/ \;
+              mkdir -p "$work/release-source"
+              cp -a "$work/apt/corresponding-source" "$work/release-source/debian"
+              cp "$work/apt/runtime-manifest.json" "$work/dist/kernel.config" "$work/release-source/"
+              tar -C "$work" -cf "$PWD/rebuild/publish/linux-core-zero-0.3.3-dev-$TARGET-debian-source.tar" release-source
+            fi
+            cd rebuild/publish
+            for file in *.iso *.tar.gz *.tar; do
+              [ -f "$file" ] || continue
+              sha256sum "$file" > "$file.sha256"
+            done
+          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lcz-${{ matrix.target }}
+          path: rebuild/publish/*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: lcz-*
+          path: release-files
+          merge-multiple: true
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.3.3-dev" >/dev/null 2>&1; then
+            echo 'Release tag already exists; refusing to replace it.' >&2
+            exit 1
+          fi
+          cd release-files
+          for sum in *.sha256; do sha256sum -c "$sum"; done
+          test -s linux-core-zero-0.3.3-dev-x86_64.iso
+          test -s linux-core-zero-bios-x86_64.iso
+          test -s linux-core-zero-bios-i686.iso
+          test -s linux-core-zero-uefi-arm64.iso
+          test -s linux-core-zero-armv7-uboot.tar.gz
+          cat > ../release-notes.md <<'NOTES'
+          Console and launcher update. Agents run as the invoking user, with Codex full access and Claude Bash sandboxing disabled for LCZ launches. Vendor approval rules still apply.
+
+          UEFI x86_64, legacy BIOS x86_64 and i686, and UEFI ARM64 images are included. ARMv7 is a board-specific U-Boot kernel and DTB archive. The existing netboot image still points to its older signed payload.
+
+          UEFI requests the largest firmware graphics mode. Native resolution depends on firmware. Run display for read-only diagnostics. Builds and checksums were checked in CI. Physical boot and vendor agent authentication remain unverified.
+
+          Verify each download with its matching .sha256 file. Source archives and per-target Debian runtime manifests are included.
+          NOTES
+          gh release create v0.3.3-dev --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Linux Core Zero 0.3.3-dev' --notes-file ../release-notes.md *

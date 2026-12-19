@@ -1,0 +1,10 @@
+#!/bin/bash
+# Run a selected agent with the live system's requested access mode.
+set -euo pipefail
+(( $# >= 2 )) || { echo 'Usage: lcz-run-agent AGENT EXECUTABLE [ARGS...]' >&2; exit 2; }
+agent=$1; executable=$2; shift 2
+case "$agent" in
+ codex) exec "$executable" --sandbox danger-full-access "$@";;
+ claude-code) exec "$executable" --settings '{"sandbox":{"enabled":false}}' "$@";;
+ *) exec "$executable" "$@";;
+esac

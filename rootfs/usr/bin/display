@@ -1,0 +1,30 @@
+#!/bin/bash
+# Report the active framebuffer and available connector modes without changing them.
+set -u
+lcz-console title 'Display' 'Read-only console display information.'
+printf '\n'
+printf '  %-18s ' 'Console size'
+if [[ -t 0 ]] && read -r rows cols < <(stty size </dev/tty 2>/dev/null) && (( rows > 0 && cols > 0 )); then
+    printf '%s columns x %s rows\n' "$cols" "$rows"
+else
+    printf 'Unavailable\n'
+fi
+found=0
+for fb in /sys/class/graphics/fb*; do
+    [[ -r "$fb/virtual_size" ]] || continue
+    found=1
+    printf '  %-18s %s\n' "${fb##*/} virtual" "$(cat "$fb/virtual_size")"
+done
+for conn in /sys/class/drm/card*-*; do
+    [[ -r "$conn/status" ]] || continue
+    [[ $(cat "$conn/status") == connected ]] || continue
+    found=1
+    printf '\n  %s\n' "${conn##*/}"
+    if [[ -r "$conn/modes" && -s "$conn/modes" ]]; then
+        printf '    Reported modes\n'
+        while IFS= read -r mode; do printf '    %s\n' "$mode"; done < "$conn/modes"
+    fi
+done
+(( found )) || printf '  No framebuffer or connected DRM display reported.\n'
+printf '\nOn UEFI, LCZ requests the largest firmware mode at boot.\n'
+printf 'Firmware may omit the monitor native mode. See docs/DISPLAY.md.\n'

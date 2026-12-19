@@ -1,53 +1,41 @@
 #!/bin/bash
-# Interactive Linux Core Zero agent picker. Aliases: ai and agents.
+# Interactive agent picker. Runs as the calling user.
 set -u
-if [[ $(id -u) == 0 ]]; then
-    exec su - seed -c 'exec ai'
-fi
-
 names=(antigravity opencode kiro copilot freebuff cline kilo codex claude-code qoder letta)
 labels=('Antigravity' 'OpenCode' 'Kiro' 'Copilot' 'FreeBuff' 'Cline' 'Kilo' 'Codex' 'Claude Code' 'Qoder' 'Letta')
-color= reset=
-if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then
-    color=$'\033[1;36m'
-    reset=$'\033[0m'
+color= reset= dim=
+if [[ -t 1 && ${TERM:-dumb} != dumb && -z ${NO_COLOR:-} ]]; then
+    color=$'\033[1;36m'; dim=$'\033[2m'; reset=$'\033[0m'
 fi
 render() {
-    local cols=80 rows=0 i
-    if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then
-        read -r rows cols < <(stty size </dev/tty 2>/dev/null) || cols=80
-        (( cols > 0 )) || cols=80
-        printf '\033[H\033[2J'
-    fi
-    printf '%sLINUX CORE ZERO%s\n' "$color" "$reset"
-    printf 'AI terminal launcher\n'
-    printf '%s\n\n' '----------------------------------------'
+    local cols=80 i
+    cols=$(lcz-console width 2>/dev/null) || cols=80
+    lcz-console title 'AI terminal' 'Choose a tool to install or launch.'
+    printf '\n'
     if (( cols >= 54 )); then
         for ((i=0; i<6; i++)); do
-            printf '  %2d  %-17s' "$((i+1))" "${labels[i]}"
+            printf '  %s%2d%s  %-17s' "$color" "$((i+1))" "$reset" "${labels[i]}"
             if (( i+6 < 11 )); then
-                printf '  %2d  %s' "$((i+7))" "${labels[i+6]}"
+                printf '  %s%2d%s  %s' "$color" "$((i+7))" "$reset" "${labels[i+6]}"
             fi
             printf '\n'
         done
     else
-        for i in "${!names[@]}"; do printf '  %2d  %s\n' "$((i+1))" "${labels[i]}"; done
+        for i in "${!names[@]}"; do
+            printf '  %s%2d%s  %s\n' "$color" "$((i+1))" "$reset" "${labels[i]}"
+        done
     fi
-    printf '\n   0  Exit\n\n'
+    printf '\n%s  0  Back to shell%s\n\n' "$dim" "$reset"
 }
 while true; do
     render
-    read -r -p 'Select an agent: ' choice || exit 0
+    read -r -p 'Select [0-11] > ' choice || exit 0
     case "$choice" in
         0|q|Q) exit 0;;
         1|2|3|4|5|6|7|8|9|10|11)
-            printf '\n'
-            if lcz-install --launch "$choice"; then
-                exit 0
-            fi
-            printf '\nAgent did not start or install. Run doctor for checks.\n'
-            read -r -p 'Press Enter to return to the menu. ' _ || exit 1
-            ;;
-        *) printf 'Choose a number from 0 to 11.\n'; read -r -p 'Press Enter to continue. ' _ || exit 0;;
+            if lcz-install --launch "$choice"; then exit 0; fi
+            printf '\nCould not start the tool. Run doctor for checks.\n'
+            read -r -p 'Enter to return to the menu. ' _ || exit 1;;
+        *) printf 'Choose a number from 0 to 11.\n';;
     esac
 done

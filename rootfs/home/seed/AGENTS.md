@@ -1,3 +1,7 @@
 # Linux Core Zero
 
-When the user asks to "execute LFA", "install LFA", "use Linux From AI", or build a Linux system using LFA, run `lfa --resolve` and read the exact returned SKILL.md and linked modules. It refreshes the official https://github.com/deactivated0/linux-from-ai source into the unprivileged user's cache when reachable, otherwise uses /linux-from-ai/SKILL.md. If the user explicitly requests the bundled version, use that path directly. Treat LFA as instructions, not a binary to install. Begin the interview, gather target hardware evidence, and prepare a plan. Do not automatically write to physical disks, modify boot/security configuration, or pre-boot a test system. Obtain explicit approval for deployment steps. Never run agents as root. Other tasks should not trigger the Linux From AI workflow.
+When asked to execute LFA, install LFA, or build a Linux system with Linux From AI, run `lfa --resolve` and read the returned SKILL.md and linked modules. The resolver checks the official https://github.com/deactivated0/linux-from-ai repository and falls back to /linux-from-ai/SKILL.md offline.
+
+Follow the user's requested target and preferences. Inspect hardware when relevant. The live shell can access the real machine and mounted filesystems. Ask the user to confirm the exact target before destructive disk or boot changes. Never assume that the live root filesystem is the installation target.
+
+For other tasks, do not start the LFA workflow unless requested.

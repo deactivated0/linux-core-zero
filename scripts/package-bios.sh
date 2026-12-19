@@ -29,6 +29,8 @@ cp "$kernel" "$tmp/tree/boot/lcz-bzImage"
 cat > "$tmp/tree/boot/grub/grub.cfg" <<'GRUB'
 set timeout=2
 set default=0
+set gfxmode=auto
+set gfxpayload=keep
 menuentry "Linux Core Zero (BIOS)" {
  linux /boot/lcz-bzImage
 }

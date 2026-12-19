@@ -1,0 +1,31 @@
+#!/bin/bash
+# Compact, terminal-aware console presentation.
+set -u
+color= reset= dim= accent=
+if [[ -t 1 && ${TERM:-dumb} != dumb && -z ${NO_COLOR:-} ]]; then
+    color=$'\033[1;36m'; accent=$'\033[36m'; dim=$'\033[2m'; reset=$'\033[0m'
+fi
+width() {
+    local rows cols
+    if [[ -t 0 ]] && read -r rows cols < <(stty size 2>/dev/null </dev/tty) && (( cols > 0 )); then
+        printf '%s' "$cols"
+    else
+        printf '80'
+    fi
+}
+case "${1:-banner}" in
+ width) width;;
+ banner)
+    printf '\n%sLinux Core Zero%s  %s/ live console%s\n' "$color" "$reset" "$dim" "$reset"
+    printf '%s%s%s\n' "$accent" '----------------------------------------' "$reset"
+    printf '  %-12s %s\n' 'AI tools' 'ai'
+    printf '  %-12s %s\n' 'Linux From AI' 'lfa'
+    printf '  %-12s %s\n' 'Diagnostics' 'doctor | hw | display'
+    printf '  %-12s %s\n\n' 'Network' 'wifi (supported images)'
+    ;;
+ title)
+    printf '\n%s%s%s\n' "$color" "${2:-Linux Core Zero}" "$reset"
+    printf '%s%s%s\n' "$dim" "${3:-}" "$reset"
+    ;;
+ *) echo 'Usage: lcz-console [banner|width|title NAME SUBTITLE]' >&2; exit 2;;
+esac

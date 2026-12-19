@@ -1,45 +1,40 @@
 # On-demand CLI agents
 
-Run `ai` or `lcz-install NUMBER_OR_NAME`. Use `lcz-install --dry-run NAME` to see the vendor endpoint and launch command without downloading anything.
+Run `ai` to choose an agent. Use `lcz-install --dry-run NAME` to inspect its source and launch command without downloading anything.
 
-| Agent | Official source | Method |
+| Agent | Source | Launch |
 | --- | --- | --- |
-| Antigravity | https://antigravity.google/docs/getting-started/ | Native installer, agy |
-| OpenCode | https://opencode.ai/terminal | Native installer, opencode |
-| Kiro | https://kiro.dev/docs/cli/installation/ | Native installer, kiro-cli |
-| Copilot | https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli | Native installer, copilot |
-| Freebuff | https://docs.freebuff.page/install/ | npm package freebuff |
-| Cline | https://docs.cline.bot/cline-cli/overview | npm package cline |
-| Kilo | https://kilo.ai/docs/code-with-ai/platforms/cli | Native installer, kilo |
-| Codex | https://developers.openai.com/codex/cli | Native installer, codex |
-| Claude Code | https://code.claude.com/docs/en/setup | Native installer, claude |
-| Qoder | https://docs.qoder.com/cli/installation | Native installer, qoder |
-| Letta | https://docs.letta.com/platform/cli | npm package @letta-ai/letta-code |
+| Antigravity | https://antigravity.google/cli/install.sh | `agy` |
+| OpenCode | https://opencode.ai/v2/install | `opencode` |
+| Kiro | https://cli.kiro.dev/install | `kiro-cli` |
+| Copilot | https://gh.io/copilot-install | `copilot` |
+| FreeBuff | https://docs.freebuff.page/install/ | `freebuff` |
+| Cline | https://docs.cline.bot/cline-cli/overview | `cline` |
+| Kilo | https://kilo.ai/cli/install | `kilo` |
+| Codex | https://chatgpt.com/codex/install.sh | `codex` |
+| Claude Code | https://claude.ai/install.sh | `claude` |
+| Qoder | https://qoder.com/install | `qoder` |
+| Letta | https://docs.letta.com/platform/cli | `letta` |
 
-The current official methods were checked on 2026-12-16. The launchers implement those entry points, not an independently maintained copy of each vendor installer. Native installer content changes upstream. Inspect the downloaded script before running it. Its displayed SHA-256 is a local fingerprint, not an authenticated upstream checksum. npm uses the official registry, and may execute package lifecycle scripts in the unprivileged user's account. Never run these installers as root.
+Install with `install-NAME` or `lcz-install NAME`. The picker installs only the selected tool. Vendor installers change over time. Native scripts are downloaded over HTTPS and can be reviewed before execution. Their displayed hash is a local fingerprint, not an authenticated vendor checksum. npm packages can execute lifecycle scripts.
 
-The npm routes download Node.js v24.24.0 for Linux x86_64 only when first needed, verifying the archive against the pinned SHA-256 from https://nodejs.org/dist/v24.24.0/SHASUMS256.txt. The runtime is shared in the seed user's home and is not part of the ISO.
+## Access and authentication
 
-## Headless authentication
+The agent runs as the invoking user. TTY1 is root and can access the live system and mounted disks. TTY2 is unprivileged. LCZ launches Codex with `--sandbox danger-full-access` and Claude Code with Bash sandboxing disabled. Vendor approvals and managed restrictions remain in effect. Other agents use their own permissions. No LCZ setting can remove a sandbox imposed by an external host.
 
-Some vendors support device authorization or API keys; others require a browser or local callback. For Codex, try `codex login --device-auth` and follow the displayed instructions on another device. See https://developers.openai.com/codex/auth for details. Do not copy a localhost callback into a phone browser and expect it to reach LCZ. Never publish or log credentials. Use the current official documentation for each provider.
+Root execution carries system-wide risk. Review downloaded scripts and confirm the exact target before disk or boot changes. Some vendors prohibit particular root modes. Prefer device authorization where available. For Codex try `codex login --device-auth`. LCZ has no browser.
 
-## Limits
+FreeBuff, Cline and Letta use the pinned x86_64 Node.js runtime. Native installers on ARM64 depend on upstream support. i686 and ARMv7 can use the bundled LFA skill, but these agent installers do not support them. Agent execution and login are unverified on physical hardware.
 
-No actual agent installation, interactive TTY behavior or authentication was tested on LCZ. Vendor scripts may need further utilities or depend on terminal capabilities not provided by the Linux virtual console. The image is intentionally RAM-only, and downloaded agents and credentials are lost after shutdown unless explicitly saved with persist. Additional agents and runtimes should remain on demand.
+## OpenCode diagnostics
 
-Potential future extensions: Gemini CLI, Goose, Aider, Amp, Pi, optional tmux, a network diagnostic command and a device-login guide.
+Interactive launches leave stderr attached to the terminal. If startup fails, use
 
-## OpenCode startup
-
-The live kernel enables POSIX file locking for SQLite. The seed account has a private runtime directory and launches OpenCode without root privileges. The LCZ launcher captures stderr in `~/.local/state/lcz/opencode-launch.log` on failure, keeping stack traces out of the menu. OpenCode may still fail for upstream, permission, CPU or terminal reasons.
-
-```sh
+~~~sh
 opencode --lcz-diagnose
+opencode service status
 opencode --lcz-log
 opencode --lcz-raw
-```
+~~~
 
-Review logs for credentials and private paths before sharing. If a database is owned by another user, inspect the owner and back it up before repairing only the affected files. Avoid running OpenCode as root. The raw mode leaves stderr attached to the terminal for troubleshooting or terminal interfaces that require it. Linux virtual consoles have limited graphics, color and input capabilities.
-
-Existing v0.3.0 ISOs and their pinned netboot payload do not contain these source changes. Rebuild the full ISO to use them. A new netboot release requires a newly signed payload and an updated pinned launcher.
+OpenCode v2 uses a background service. Its native log is under `~/.local/share/opencode/log/`. Review logs for credentials before sharing. OpenCode x86_64 requires SSE4.2 and POPCNT, with an AVX2 build selected where supported. Older CPUs may not run it. See [OpenCode requirements](https://opencode.ai/docs/) and [troubleshooting](https://opencode.ai/docs/troubleshooting/).

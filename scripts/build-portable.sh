@@ -29,7 +29,9 @@ mkdir -p "$work"/{downloads,source,kbuild,gnupg,extracted,dist}
 chmod 700 "$work/gnupg"
 # APT verifies Debian's signed Release metadata and package hashes. Isolate all
 # state from the host package database. Download only, never install.
-python3 scripts/fetch-portable-runtime.py "$deb" "$work"
+source_args=()
+[[ ${LCZ_PORTABLE_SOURCES:-0} != 1 ]] || source_args+=(--with-sources)
+python3 scripts/fetch-portable-runtime.py "$deb" "$work" "${source_args[@]}"
 for debfile in "$work"/apt/archives/*.deb; do dpkg-deb -x "$debfile" "$work/extracted"; done
 python3 scripts/assemble-portable.py "$work/extracted" "$project/rootfs" "$work/root" "$work/rootfs.cpio" --triplet "$triplet"
 # Reuse the pinned and signed upstream kernel from the original build.

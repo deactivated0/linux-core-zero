@@ -42,7 +42,7 @@ for name in ('git-remote-http','git-remote-https'):
  copy('usr/lib/git-core/'+name)
 (root/'usr/lib/git-core/git').symlink_to('../../bin/git')
 # Add only portable BusyBox applets used by the shell and helpers.
-applets='[ [[ ash awk base64 basename bash cat chmod chown chroot clear cp cut date dd df dirname dmesg du echo env expr find grep gunzip gzip head hostname id ip kill ln ls mkdir mktemp mount mv ping printf ps pwd readlink reboot rm rmdir route sed sh sha256sum sleep sort stat su sync tail tar tee test timeout touch tr true umount uname uniq unzip uptime wc wget xargs xz zcat'.split()
+applets='[ [[ ash awk base64 basename bash cat chmod chown chroot clear cp cut date dd df dirname dmesg du echo env expr find grep gunzip gzip head hostname id ip kill ln ls mkdir mktemp mount mv ping printf ps pwd readlink reboot rm rmdir route sed sh sha256sum sleep sort stat stty less su sync tail tar tee test timeout touch tr true umount uname uniq unzip uptime wc wget xargs xz zcat'.split()
 for name in applets:
  out=root/'usr/bin'/name
  if name not in ('bash','busybox') and not out.exists() and not out.is_symlink():
@@ -78,27 +78,10 @@ if not (root/'etc/ssl/certs/ca-certificates.crt').stat().st_size: raise RuntimeE
 for q in src.glob('usr/share/doc/*/copyright'):
  if q.is_file():
   out=root/q.relative_to(src); out.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(q,out)
-# Reuse shell, DHCP, LFA and agent instructions. Disable x86-only downloads on other CPUs.
+# Reuse the same shell, helpers and instructions on every target.
 shutil.copytree(a.overlay,root,dirs_exist_ok=True,symlinks=True)
 (root/'tmp').chmod(0o1777); (root/'root').chmod(0o700); (root/'home/seed').chmod(0o700)
-for name in ('wifi','fastfetch','tools'):
- f=root/'usr/bin'/name
- if f.exists() or f.is_symlink(): f.unlink()
-# The existing installer pins x86_64 runtime downloads. Prevent incompatible execution.
-f=root/'usr/bin/lcz-install'
-if f.is_file():
- s=f.read_text()
- s=s.replace('set -euo pipefail', 'set -euo pipefail\nif [[ $(uname -m) != x86_64 && $(uname -m) != aarch64 ]]; then echo "Agent installers require x86_64 or a supported ARM64 native release." >&2; exit 1; fi',1)
- s=s.replace('choose "$selection"\n','choose "$selection"\nif [[ $(uname -m) == aarch64 && -n $pkg ]]; then echo "This agent requires the x86_64-pinned Node runtime; select a native ARM64 installer." >&2; exit 1; fi\n',1)
- f.write_text(s)
-f=root/'usr/bin/ai-menu'
-if f.is_file():
- s=f.read_text().replace('set -u','set -u\nif [[ $(uname -m) != x86_64 && $(uname -m) != aarch64 ]]; then echo "Agent installers require x86_64 or ARM64. Use lfa for the bundled skill."; exit 1; fi',1)
- f.write_text(s)
-# The portable builds include wired networking only.
-f=root/'etc/rcS'
-s=f.read_text().replace('wifi for wireless, ','').replace('wifi for wireless, ','')
-f.write_text(s)
+# The optional tool and Wi-Fi helpers report their target limitations at runtime.
 # ARM boards often expose a PL011 serial console. Keep tty1 and tty2 as well.
 if a.triplet in ('aarch64-linux-gnu','arm-linux-gnueabihf'):
  with (root/'etc/inittab').open('a') as f: f.write('ttyAMA0::respawn:/bin/bash --login\n')

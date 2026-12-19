@@ -1,18 +1,10 @@
 #!/bin/bash
-# Run OpenCode as the live seed user and keep verbose startup errors in a private log.
+# Run OpenCode as the current user and keep verbose startup errors in a private log.
 set -u
-if [[ $(id -u) == 0 ]]; then
-    printf -v command '%q ' /usr/bin/lcz-opencode "$@"
-    exec su - seed -c "exec $command"
-fi
-if [[ $(id -u) != 1000 ]]; then
-    echo 'Run OpenCode from the seed account.' >&2
-    exit 1
-fi
 state="$HOME/.local/state/lcz"
 log="$state/opencode-launch.log"
 binary=
-for candidate in "$HOME/.opencode/bin/opencode" "$HOME/.local/bin/opencode" "$HOME/.npm-global/bin/opencode"; do
+for candidate in "$HOME/.opencode/bin/opencode" "$HOME/.local/bin/opencode" "$HOME/.npm-global/bin/opencode" /usr/local/bin/opencode /usr/bin/opencode; do
     if [[ -x $candidate && -f $candidate ]]; then binary=$candidate; break; fi
 done
 case "${1:-}" in
@@ -30,9 +22,11 @@ case "${1:-}" in
         [[ ! -f $log ]] || printf 'Last launch log: %s\n' "$log"
         exit 0;;
     --lcz-log)
-        if [[ -f $log ]]; then
-            echo 'Log may contain sensitive details. Review before sharing.'
-            cat "$log"
+        native="${XDG_DATA_HOME:-$HOME/.local/share}/opencode/log/opencode.log"
+        if [[ -f $log || -f $native ]]; then
+            echo 'Logs may contain sensitive details. Review before sharing.'
+            [[ ! -f $log ]] || cat "$log"
+            [[ ! -f $native ]] || tail -n 80 "$native"
         else
             echo 'No OpenCode launch log yet.'
         fi
@@ -46,6 +40,15 @@ if [[ ${1:-} == --lcz-raw ]]; then
     shift
     exec "$binary" "$@"
 fi
+# TUI programs may require stderr to remain a terminal.
+if [[ -t 2 ]]; then
+    "$binary" "$@"
+    status=$?
+    if (( status != 0 )); then
+        printf '\nOpenCode exited with status %s. Run opencode --lcz-diagnose or opencode --lcz-log.\n' "$status" >&2
+    fi
+    exit "$status"
+fi
 umask 077
 mkdir -p "$state" || exit 1
 : > "$log" || exit 1
@@ -57,6 +60,9 @@ if (( status == 0 )); then
 else
     printf '\nOpenCode exited with status %s.\n' "$status" >&2
     printf 'Checks: opencode --lcz-diagnose\nLog:    opencode --lcz-log\n' >&2
+    printf 'Service: opencode service status\n' >&2
     printf 'For full terminal output: opencode --lcz-raw\n' >&2
+    printf 'Recent error output\n' >&2
+    tail -n 8 "$log" >&2
 fi
 exit "$status"

@@ -1,6 +1,6 @@
 # Built-in commands
 
-Both images boot to the same Linux Core Zero live system (netboot first downloads its signed EFI payload). TTY1 is local root recovery. TTY2 (Ctrl+Alt+F2) is the seed account. Agents and downloaded utilities run unprivileged. Normal agent approval modes are retained.
+The full and netboot images boot to the same Linux Core Zero live system (netboot first downloads its signed EFI payload). TTY1 is local root recovery. TTY2 (Ctrl+Alt+F2) is the seed account. Launchers run as the current user. Codex launches with full access and Claude Code with Bash sandboxing disabled. Vendor approval modes still apply.
 
 ## Wireless
 

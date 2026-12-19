@@ -2,6 +2,9 @@
 # Local WPA2-Personal connector using a protected, volatile configuration.
 set -euo pipefail
 umask 077
+for tool in wpa_supplicant wpa_cli wpa_passphrase; do
+    command -v "$tool" >/dev/null || { echo "Wi-Fi support is not included in this image. Use wired Ethernet." >&2; exit 1; }
+done
 if [[ $(id -u) != 0 ]]; then echo 'Switch to TTY1 (Ctrl+Alt+F1) and run wifi to configure the shared network.'; exit 1; fi
 interfaces=()
 for p in /sys/class/net/*; do

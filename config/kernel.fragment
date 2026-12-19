@@ -213,3 +213,9 @@ CONFIG_ATH9K_PCI=y
 # CONFIG_WLAN_VENDOR_TI is not set
 # CONFIG_WLAN_VENDOR_ZYDAS is not set
 # CONFIG_WLAN_VENDOR_VIRTUAL is not set
+
+# Prefer the largest graphics mode exposed by UEFI GOP.
+CONFIG_CMDLINE_BOOL=y
+CONFIG_CMDLINE="video=efifb:auto"
+# Legacy BIOS can retain the bootloader's VESA framebuffer.
+CONFIG_FB_VESA=y

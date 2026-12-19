@@ -18,7 +18,7 @@ case "$1" in
  fzf) name=fzf; url=https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz; sum=7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5;;
  *) echo 'Unknown tool.' >&2; exit 2;;
 esac
-[[ $(id -u) != 0 ]] || exec su - seed -c "tools $name"
+[[ $(uname -m) == x86_64 ]] || { echo 'These pinned tool downloads currently support x86_64 only. Use fetch for the built-in summary.' >&2; exit 1; }
 dest="$HOME/.local/bin/$name"
 [[ ! -x "$dest" ]] || { echo "$name is already installed at $dest"; exit 0; }
 printf 'Download %s from %s?\n' "$name" "$url"
