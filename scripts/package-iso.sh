@@ -25,7 +25,8 @@ for i in $(seq 0 15); do
 done
 mkdir "$work/iso"
 printf '%s\n' "Linux Core Zero $version | $kind | UEFI x86_64" 'Source: https://github.com/deactivated0/linux-core-zero' 'Unsigned UEFI boot image: firmware trust is required when Secure Boot is enabled.' 'No disk mounting or modification without an explicit user command.' > "$work/iso/README.txt"
-xorriso -as mkisofs -V "LCZ_${version//./_}_${kind^^}" -R -no-pad \
+label=${version^^}; label=${label//[!A-Z0-9_]/_}
+xorriso -as mkisofs -V "LCZ_${label}_${kind^^}" -R -no-pad \
   -append_partition 2 0xef "$work/efi.img" -appended_part_as_gpt \
   -e --interval:appended_partition_2:all:: -no-emul-boot \
   -o "$out" "$work/iso"
