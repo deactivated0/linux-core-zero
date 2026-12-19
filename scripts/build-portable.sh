@@ -7,10 +7,11 @@ target=${1:-}
 case "$target" in
  bios-x86_64)
   work=${LCZ_BUILD_DIR:-"$project/rebuild"}
-  if [[ ! -s "$work/dist/linux-core-zero-0.3.0-x86_64.efi" ]]; then
-   bash build.sh
+  full_version=${LCZ_FULL_VERSION:-0.3.1-dev}
+  if [[ ! -s "$work/dist/linux-core-zero-$full_version-x86_64.efi" ]]; then
+   LCZ_FULL_ONLY=1 bash build.sh
   fi
-  scripts/package-bios.sh "$work/dist/linux-core-zero-0.3.0-x86_64.efi" "$work/dist/linux-core-zero-bios-x86_64.iso" x86_64
+  scripts/package-bios.sh "$work/dist/linux-core-zero-$full_version-x86_64.efi" "$work/dist/linux-core-zero-bios-x86_64.iso" x86_64
   exit;;
  bios-i686) arch=x86; deb=i386; triplet=i386-linux-gnu; cross=; profile=i686; image=arch/x86/boot/bzImage; goal=bzImage;;
  uefi-arm64) arch=arm64; deb=arm64; triplet=aarch64-linux-gnu; cross=aarch64-linux-gnu-; profile=arm64; image=arch/arm64/boot/Image; goal=Image;;

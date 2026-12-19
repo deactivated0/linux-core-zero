@@ -40,7 +40,7 @@ print(f'Initramfs verified: {len(entries)} entries, {len(data):,} bytes; mandato
 for alias in ('install-antigravity','install-opencode','install-kiro','install-copilot','install-freebuff','install-cline','install-kilo','install-codex','install-claude-code','install-claude','install-qoder','install-letta'):
  assert resolve('usr/bin/'+alias)=='usr/bin/lcz-install', f'Missing installer alias: {alias}'
 assert resolve('usr/bin/ai')==resolve('usr/bin/agents')=='usr/bin/ai-menu'
-for name in ('usr/bin/lcz-install','usr/bin/ai-menu','usr/bin/lfa','usr/bin/wifi','usr/bin/hw','usr/bin/doctor','usr/bin/persist','usr/bin/tools','usr/bin/bench','usr/bin/clean','usr/bin/fetch','usr/bin/fastfetch','usr/bin/wpa_passphrase','usr/sbin/wpa_supplicant','usr/sbin/wpa_cli'):
+for name in ('usr/bin/lcz-install','usr/bin/lcz-opencode','usr/bin/ai-menu','usr/bin/lfa','usr/bin/wifi','usr/bin/hw','usr/bin/doctor','usr/bin/persist','usr/bin/tools','usr/bin/bench','usr/bin/clean','usr/bin/fetch','usr/bin/fastfetch','usr/bin/wpa_passphrase','usr/sbin/wpa_supplicant','usr/sbin/wpa_cli'):
  assert stat.S_ISREG(entries[name][0]) and entries[name][0]&0o111
 for name in ('linux-from-ai/SKILL.md','lfa/SKILL.md','home/seed/.agents/skills/linux-from-ai/SKILL.md','home/seed/.claude/skills/linux-from-ai/SKILL.md','home/seed/.config/opencode/skills/linux-from-ai/SKILL.md'):
  assert resolve(name)=='linux-from-ai/SKILL.md' and len(entries[resolve(name)][3])>0

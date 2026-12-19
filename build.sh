@@ -7,6 +7,8 @@ fi
 set -euo pipefail
 cd "$(dirname "$0")"
 project=$(pwd)
+full_version=${LCZ_FULL_VERSION:-0.3.1-dev}
+[[ $full_version =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,15}$ ]] || { echo "Invalid LCZ_FULL_VERSION" >&2; exit 1; }
 case "$project" in *[[:space:]]*) echo 'Build path must have no whitespace' >&2; exit 1;; esac
 test "$(uname -m)" = x86_64 || { echo 'x86_64 host required' >&2; exit 1; }
 for tool in gcc g++ make ld as readelf curl python3 dpkg-deb dpkg-source openssl xz tar gpg sha256sum; do
@@ -49,8 +51,9 @@ make -C "$S" O="$B" ARCH=x86_64 olddefconfig
 make -C "$S" O="$B" ARCH=x86_64 olddefconfig
 python3 "$project/scripts/check-config.py" "$B/.config"
 make -C "$S" O="$B" ARCH=x86_64 -j"${JOBS:-$(nproc)}" bzImage
-"$project/scripts/package-iso.sh" "$B/arch/x86/boot/bzImage" "$work/dist/linux-core-zero-0.3.0-x86_64.iso"
-cp "$B/arch/x86/boot/bzImage" "$work/dist/linux-core-zero-0.3.0-x86_64.efi"
+LCZ_IMAGE_VERSION="$full_version" "$project/scripts/package-iso.sh" "$B/arch/x86/boot/bzImage" "$work/dist/linux-core-zero-$full_version-x86_64.iso"
+cp "$B/arch/x86/boot/bzImage" "$work/dist/linux-core-zero-$full_version-x86_64.efi"
+if [[ ${LCZ_FULL_ONLY:-0} == 1 ]]; then echo "Full ISO: $work/dist/"; exit 0; fi
 # Rebuild the release-pinned network launcher (downloads our publicly signed payload).
 # The private release signing keys are not required or distributed for this step.
 python3 "$project/scripts/download-lock.py" "$project/sources.lock.json" "$work/source-bundle" --sources --source-package ipxe

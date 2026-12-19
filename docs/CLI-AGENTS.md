@@ -29,3 +29,17 @@ Some vendors support device authorization or API keys; others require a browser 
 No actual agent installation, interactive TTY behavior or authentication was tested on LCZ. Vendor scripts may need further utilities or depend on terminal capabilities not provided by the Linux virtual console. The image is intentionally RAM-only, and downloaded agents and credentials are lost after shutdown unless explicitly saved with persist. Additional agents and runtimes should remain on demand.
 
 Potential future extensions: Gemini CLI, Goose, Aider, Amp, Pi, optional tmux, a network diagnostic command and a device-login guide.
+
+## OpenCode startup
+
+The live kernel enables POSIX file locking for SQLite. The seed account has a private runtime directory and launches OpenCode without root privileges. The LCZ launcher captures stderr in `~/.local/state/lcz/opencode-launch.log` on failure, keeping stack traces out of the menu. OpenCode may still fail for upstream, permission, CPU or terminal reasons.
+
+```sh
+opencode --lcz-diagnose
+opencode --lcz-log
+opencode --lcz-raw
+```
+
+Review logs for credentials and private paths before sharing. If a database is owned by another user, inspect the owner and back it up before repairing only the affected files. Avoid running OpenCode as root. The raw mode leaves stderr attached to the terminal for troubleshooting or terminal interfaces that require it. Linux virtual consoles have limited graphics, color and input capabilities.
+
+Existing v0.3.0 ISOs and their pinned netboot payload do not contain these source changes. Rebuild the full ISO to use them. A new netboot release requires a newly signed payload and an updated pinned launcher.

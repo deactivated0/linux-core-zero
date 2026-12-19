@@ -47,11 +47,11 @@ else
     echo 'Usage: lcz-install [--dry-run] NAME' >&2; exit 2
 fi
 choose "$selection"
-printf 'Agent: %s\nLaunch: %s\n' "$agent" "$cmd"
+printf '\nAgent: %s\n' "$agent"
 if [[ -n "$pkg" ]]; then
-    printf 'Source: https://registry.npmjs.org (%s)\nRuntime: Node.js v24.24.0 (on demand)\n' "$pkg"
+    printf 'Source: npm registry | %s\n' "$pkg"
 else
-    printf 'Installer: %s\n' "$url"
+    printf 'Source: %s\n' "$url"
 fi
 (( dry == 0 )) || exit 0
 if [[ $(id -u) == 0 ]]; then
@@ -106,11 +106,12 @@ if ! command -v "$cmd" >/dev/null 2>&1; then
     printf 'Installer finished, but %s is not on PATH. Review its output and vendor docs.\n' "$cmd" >&2
     exit 1
 fi
-printf 'Launch command: %s\nLFA skill: /linux-from-ai/SKILL.md\n' "$cmd"
+printf 'Ready: %s\n' "$cmd"
 [[ "$agent" != codex ]] || printf 'Headless sign-in: codex login --device-auth\n'
 answer=y
 if (( ! launch )); then read -r -p 'Launch now? [y/N] ' answer || exit 0; fi
 if [[ "${answer,,}" == y || "${answer,,}" == yes ]]; then
     if [[ -n ${work:-} ]]; then rm -rf -- "$work"; trap - EXIT; fi
+    if [[ $agent == opencode ]]; then exec /usr/bin/lcz-opencode; fi
     exec "$cmd"
 fi

@@ -1,0 +1,62 @@
+#!/bin/bash
+# Run OpenCode as the live seed user and keep verbose startup errors in a private log.
+set -u
+if [[ $(id -u) == 0 ]]; then
+    printf -v command '%q ' /usr/bin/lcz-opencode "$@"
+    exec su - seed -c "exec $command"
+fi
+if [[ $(id -u) != 1000 ]]; then
+    echo 'Run OpenCode from the seed account.' >&2
+    exit 1
+fi
+state="$HOME/.local/state/lcz"
+log="$state/opencode-launch.log"
+binary=
+for candidate in "$HOME/.opencode/bin/opencode" "$HOME/.local/bin/opencode" "$HOME/.npm-global/bin/opencode"; do
+    if [[ -x $candidate && -f $candidate ]]; then binary=$candidate; break; fi
+done
+case "${1:-}" in
+    --lcz-diagnose)
+        printf 'OpenCode checks\n\n'
+        printf 'User: %s (UID %s)\n' "$(id -un)" "$(id -u)"
+        if [[ -n $binary ]]; then printf 'Binary: %s\n' "$binary"; else echo 'Binary: missing; run install-opencode'; fi
+        if [[ -e /proc/locks ]]; then echo 'Kernel file locking: available'; else echo 'Kernel file locking: unavailable or /proc not mounted'; fi
+        if [[ -w $HOME ]]; then echo 'Home directory: writable'; else echo 'Home directory: not writable'; fi
+        if [[ -n ${XDG_RUNTIME_DIR:-} && -w $XDG_RUNTIME_DIR ]]; then echo 'Runtime directory: writable'; else echo 'Runtime directory: unavailable'; fi
+        db="${XDG_DATA_HOME:-$HOME/.local/share}/opencode/opencode.db"
+        if [[ -e $db ]]; then
+            printf 'Database owner UID: %s\n' "$(stat -c %u "$db" 2>/dev/null || echo unknown)"
+        fi
+        [[ ! -f $log ]] || printf 'Last launch log: %s\n' "$log"
+        exit 0;;
+    --lcz-log)
+        if [[ -f $log ]]; then
+            echo 'Log may contain sensitive details. Review before sharing.'
+            cat "$log"
+        else
+            echo 'No OpenCode launch log yet.'
+        fi
+        exit 0;;
+esac
+if [[ -z $binary ]]; then
+    echo 'OpenCode is not installed. Run install-opencode or ai.' >&2
+    exit 1
+fi
+if [[ ${1:-} == --lcz-raw ]]; then
+    shift
+    exec "$binary" "$@"
+fi
+umask 077
+mkdir -p "$state" || exit 1
+: > "$log" || exit 1
+chmod 600 "$log"
+"$binary" "$@" 2>"$log"
+status=$?
+if (( status == 0 )); then
+    rm -f -- "$log"
+else
+    printf '\nOpenCode exited with status %s.\n' "$status" >&2
+    printf 'Checks: opencode --lcz-diagnose\nLog:    opencode --lcz-log\n' >&2
+    printf 'For full terminal output: opencode --lcz-raw\n' >&2
+fi
+exit "$status"

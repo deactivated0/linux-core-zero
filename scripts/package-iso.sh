@@ -3,6 +3,8 @@
 set -euo pipefail
 if (( $# < 2 || $# > 3 )); then echo "Usage: $0 EFI_BINARY OUTPUT_ISO [full|netboot]" >&2; exit 2; fi
 efi=$(realpath "$1"); out=$(realpath -m "$2"); kind=${3:-full}
+version=${LCZ_IMAGE_VERSION:-0.3.0}
+[[ $version =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,15}$ ]] || { echo "Invalid image version" >&2; exit 1; }
 test -s "$efi"
 test ! -e "$out" || { echo "Refusing to overwrite $out" >&2; exit 1; }
 case "$kind" in full|netboot) ;; *) exit 2;; esac
@@ -22,8 +24,8 @@ for i in $(seq 0 15); do
     ((i<15)) || { echo 'Could not fit EFI file'; exit 1; }
 done
 mkdir "$work/iso"
-printf '%s\n' "Linux Core Zero 0.3.0 | $kind | UEFI x86_64" 'Source: https://github.com/deactivated0/linux-core-zero' 'Unsigned UEFI boot image: firmware trust is required when Secure Boot is enabled.' 'No disk mounting or modification without an explicit user command.' > "$work/iso/README.txt"
-xorriso -as mkisofs -V "LCZ_0_3_0_${kind^^}" -R -no-pad \
+printf '%s\n' "Linux Core Zero $version | $kind | UEFI x86_64" 'Source: https://github.com/deactivated0/linux-core-zero' 'Unsigned UEFI boot image: firmware trust is required when Secure Boot is enabled.' 'No disk mounting or modification without an explicit user command.' > "$work/iso/README.txt"
+xorriso -as mkisofs -V "LCZ_${version//./_}_${kind^^}" -R -no-pad \
   -append_partition 2 0xef "$work/efi.img" -appended_part_as_gpt \
   -e --interval:appended_partition_2:all:: -no-emul-boot \
   -o "$out" "$work/iso"

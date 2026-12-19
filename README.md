@@ -8,7 +8,7 @@ A minimal x86_64 UEFI live bootstrap environment for launching terminal-based to
 
 ## Current release
 
-**Experimental v0.3.0: full 35.97 MiB, netboot 614 KiB.** See the [build report](BUILD-REPORT.md) for the measured ISO size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
+**Published experimental v0.3.0: full 35.97 MiB, netboot 614 KiB.** Source builds now include OpenCode file-locking support and a compact launcher. The published images do not include this fix. See the [build report](BUILD-REPORT.md) for the measured ISO size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
 
 ## Additional architecture and BIOS targets
 
@@ -93,6 +93,8 @@ Run `ai` in either TTY to open the numbered menu. The LCZ adaptation keeps permi
 
 The menu and aliases automatically switch to the unprivileged seed account when invoked from root. They download only the selected tool. Freebuff, Cline and Letta share a pinned Node.js runtime downloaded on first use. Native installers are downloaded over HTTPS and can be reviewed before execution. Agent dependencies and official install scripts may change, and successful execution on LCZ has not yet been verified.
 
+The `ai` menu uses a compact layout on wider consoles. Kernel messages remain in `dmesg` without interrupting the menu. OpenCode launches as the seed user even when invoked from the root login shell. If startup fails, run `opencode --lcz-diagnose` for checks or `opencode --lcz-log` to inspect the private launch log. Review logs for secrets before sharing. Use `opencode --lcz-raw` to preserve all terminal streams if the interface needs them. The kernel enables POSIX file locking for SQLite.
+
 For example:
 
 ~~~sh
@@ -147,10 +149,10 @@ On a clean Debian 13 x86_64 build host, provide GCC/G++, make, binutils, pkg-con
 ~~~sh
 git clone https://github.com/deactivated0/linux-core-zero.git
 cd linux-core-zero
-bash build.sh
+LCZ_FULL_ONLY=1 bash build.sh
 ~~~
 
-Both ISO outputs are placed in rebuild/dist/. The network launcher is pinned to the published v0.3.0 signed payload; rebuilding it does not sign a new payload or change the download URL. The build uses SHA-256-pinned Debian package artifacts and validates the kernel signature against the pinned release-key fingerprint. If a pinned package is retired from the live Debian pool, retrieve that same filename and hash from the Debian snapshot archive, rather than silently using a newer binary. See [SOURCES.md](SOURCES.md).
+The full ISO is placed in rebuild/dist/. Set LCZ_FULL_ONLY=1 to skip building the netboot launcher. Without it, the netboot launcher still points to the signed v0.3.0 payload, which does not include the new fixes. A new netboot payload requires release signing. The network launcher is pinned to the published v0.3.0 signed payload; rebuilding it does not sign a new payload or change the download URL. The build uses SHA-256-pinned Debian package artifacts and validates the kernel signature against the pinned release-key fingerprint. If a pinned package is retired from the live Debian pool, retrieve that same filename and hash from the Debian snapshot archive, rather than silently using a newer binary. See [SOURCES.md](SOURCES.md).
 
 The kernel fragment is [config/kernel.fragment](config/kernel.fragment). It starts from tinyconfig, rather than defconfig, and retains functionality needed for real applications. The image generator statically verifies ISO9660, GPT, UEFI El Torito, the EFI partition, and the x86-64 PE-wrapped kernel. Toolchain differences and packaging timestamps may prevent byte-identical rebuilds; exact input pinning does not by itself prove identical output.
 
