@@ -8,7 +8,7 @@ A minimal x86_64 UEFI live bootstrap environment for launching terminal-based to
 
 ## Current release
 
-**Published experimental v0.3.0: full 35.97 MiB, netboot 614 KiB.** Source builds now include OpenCode file-locking support and a compact launcher. The published images do not include this fix. See the [build report](BUILD-REPORT.md) for the measured ISO size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
+**Published experimental v0.3.0: full 35.97 MiB, netboot 614 KiB.** Source builds include OpenCode file-locking support, a compact launcher and the Fastfetch archive selection fix. The published images do not include this fix. See the [build report](BUILD-REPORT.md) for the measured ISO size, SHA-256, and limitations. The build passed non-booting static checks; physical boot and agent runtime compatibility remain unverified.
 
 ## Additional architecture and BIOS targets
 

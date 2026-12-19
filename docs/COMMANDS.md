@@ -21,3 +21,5 @@ No disks are automatically mounted. From TTY1, use persist mount /dev/PARTITION 
 tools prompts before downloading a selected, hash-pinned native binary. Fastfetch is an on-demand wrapper; fetch is always built in. doctor reports current network and tries an HTTPS request to GitHub. hw prints numeric hardware IDs and drivers from sysfs without a heavyweight device database. bench displays elapsed kernel uptime and a short CPU sample, not a boot-time or performance guarantee. clean only clears known seed download cache paths after confirmation.
 
 All functionality has static verification only; no live agent runtime, Wi-Fi connection, physical disk mount, benchmark, or hardware boot was performed.
+
+Fastfetch's archive also contains a shell completion named `fastfetch`. The installer selects only `usr/bin/fastfetch`, verifies the pinned checksum and checks that the binary runs before installation. If it fails, the command reports the reason. Run `fastfetch` to download and launch it, or `fetch` for the built-in summary without downloading.

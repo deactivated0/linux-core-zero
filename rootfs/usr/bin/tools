@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 077
 if [[ $# == 0 ]]; then
-    printf 'Optional native utilities (download only when selected)\n'
+    printf 'Optional tools\n\n'
     PS3='Select: '
     select chosen in fastfetch jq rg fzf Quit; do
         [[ "$chosen" != Quit ]] || exit 0
@@ -10,13 +10,13 @@ if [[ $# == 0 ]]; then
     done
     exit 0
 fi
-[[ $# == 1 ]] || { echo 'Usage: tools [fastfetch|jq|rg|fzf]'; exit 2; }
+[[ $# == 1 ]] || { echo 'Usage: tools [fastfetch|jq|rg|fzf]' >&2; exit 2; }
 case "$1" in
  fastfetch) name=fastfetch; url=https://github.com/fastfetch-cli/fastfetch/releases/download/2.72.0/fastfetch-linux-amd64-polyfilled.tar.gz; sum=44bb19f0db710b85bfc321e901e650e1af90d2a40615fc593bda5b7bbcfceae5;;
  jq) name=jq; url=https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64; sum=b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f;;
  rg) name=rg; url=https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz; sum=54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0;;
  fzf) name=fzf; url=https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz; sum=7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5;;
- *) echo 'Unknown tool.'; exit 2;;
+ *) echo 'Unknown tool.' >&2; exit 2;;
 esac
 [[ $(id -u) != 0 ]] || exec su - seed -c "tools $name"
 dest="$HOME/.local/bin/$name"
@@ -24,18 +24,36 @@ dest="$HOME/.local/bin/$name"
 printf 'Download %s from %s?\n' "$name" "$url"
 read -r -p '[y/N] ' reply || exit 1
 [[ ${reply,,} == y || ${reply,,} == yes ]] || exit 1
-work=$(mktemp -d); trap 'rm -rf -- "$work"' EXIT
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
 curl -fLsS --proto '=https' --proto-redir '=https' --max-time 300 -o "$work/asset" "$url"
-printf '%s  %s\n' "$sum" "$work/asset" | sha256sum -c -
+if ! printf '%s  %s\n' "$sum" "$work/asset" | sha256sum -c - >/dev/null; then
+    echo 'Download checksum mismatch. Nothing was installed.' >&2
+    exit 1
+fi
 if [[ $url == *.tar.gz ]]; then
-    # Extract only the pinned archive's exact executable member, never its directory tree.
-    member=$(tar -tzf "$work/asset" | awk -F/ -v n="$name" '$NF==n {print; count++} END{if(count!=1)exit 1}')
+    tar -tzf "$work/asset" > "$work/members"
+    # Select the actual executable. Fastfetch also ships a completion named fastfetch.
+    if ! member=$(awk -v n="$name" '
+        n == "fastfetch" && /(^|\/)usr\/bin\/fastfetch$/ {selected=$0; count++}
+        n == "rg" && /^(\.\/)?(ripgrep-[^\/]+\/)?rg$/ {selected=$0; count++}
+        n == "fzf" && /^(\.\/)?fzf$/ {selected=$0; count++}
+        END {if (count != 1) exit 1; print selected}
+    ' "$work/members"); then
+        echo "Could not identify the $name executable in the archive." >&2
+        exit 1
+    fi
     tar -xOzf "$work/asset" "$member" > "$work/bin"
 else
     mv "$work/asset" "$work/bin"
 fi
 test -s "$work/bin"
-mkdir -p "$HOME/.local/bin"
 chmod 755 "$work/bin"
+if ! "$work/bin" --version > "$work/version" 2> "$work/error"; then
+    echo "$name could not run on this system. Nothing was installed." >&2
+    head -n 5 "$work/error" >&2
+    exit 1
+fi
+mkdir -p "$HOME/.local/bin"
 mv "$work/bin" "$dest"
-echo "Installed $dest"
+printf 'Installed %s at %s\n' "$name" "$dest"
